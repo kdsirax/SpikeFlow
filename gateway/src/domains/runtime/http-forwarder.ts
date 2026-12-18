@@ -2,6 +2,7 @@ import type { ExecutionRequest, ExecutionResult } from "./runtime.types.js";
 import { logger } from "../../shared/logger/logger.js";
 import { AppError } from "../../shared/errors/AppError.js";
 import { UpstreamResponseError } from "../../shared/errors/UpstreamResponseError.js";
+import { traceHeaders } from "../../shared/tracing/tracing.js";
 
 export interface ForwardOptions {
   /** Label used in logs, e.g. "Docker" or "Serverless". */
@@ -36,6 +37,8 @@ export async function forwardGraphQLRequest(
     "Content-Type": "application/json",
     Accept: "application/json",
     ...options.headers,
+    // Propagate the W3C trace context so upstream spans join the gateway's trace.
+    ...traceHeaders(),
   };
   if (requestId) {
     headers["x-request-id"] = requestId;

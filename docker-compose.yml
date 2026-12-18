@@ -51,6 +51,8 @@ services:
       SERVERLESS_TIMEOUT_MS: ${SERVERLESS_TIMEOUT_MS:-30000}
       # Host memory % above which traffic is offloaded to serverless
       MEMORY_THRESHOLD_PERCENT: ${MEMORY_THRESHOLD_PERCENT:-90}
+      # Optional: OTLP/HTTP collector for traces, e.g. http://otel-collector:4318
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       PORT: 4000
 
     ports:

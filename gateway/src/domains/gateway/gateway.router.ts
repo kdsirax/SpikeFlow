@@ -17,6 +17,7 @@ import { AppError } from "../../shared/errors/AppError.js";
 import { UpstreamResponseError } from "../../shared/errors/UpstreamResponseError.js";
 import { logger } from "../../shared/logger/logger.js";
 import { gatewayRejectedTotal } from "../../shared/metrics/prometheus.js";
+import { withSpan, contextFromHeaders } from "../../shared/tracing/tracing.js";
 
 // Wire up the full dependency chain
 const operationRepository = new PrismaOperationRepository();
@@ -87,11 +88,18 @@ export function createGatewayRouter(customGatewayService: GatewayService = gatew
       }
 
       try {
-        const result = await customGatewayService.forward({
-          query,
-          ...(variables !== undefined && { variables }),
-          ...(requestId !== undefined && { requestId }),
-        });
+        // Root span for the request; joins the caller's trace if it sent a traceparent.
+        const result = await withSpan(
+          "gateway.request",
+          { "http.route": "/gateway", "spikeflow.request_id": requestId },
+          () =>
+            customGatewayService.forward({
+              query,
+              ...(variables !== undefined && { variables }),
+              ...(requestId !== undefined && { requestId }),
+            }),
+          contextFromHeaders(req.headers)
+        );
 
         // Return the upstream / executor response transparently
         res.status(200).json(result);
