@@ -1,5 +1,14 @@
 import type { IExecutionHistoryRepository } from "./execution-history.repository.js";
-import type { CreateExecutionHistoryInput, ExecutionHistory } from "./execution-history.types.js";
+import type {
+  CreateExecutionHistoryInput,
+  ExecutionHistory,
+  ExecutionHistoryFilter,
+  ExecutionHistoryPage,
+  ExecutionStats,
+} from "./execution-history.types.js";
+import { ValidationError } from "../../shared/errors/ValidationError.js";
+
+export const MAX_PAGE_SIZE = 500;
 import { logger } from "../../shared/logger/logger.js";
 
 export class ExecutionHistoryService {
@@ -32,8 +41,35 @@ export class ExecutionHistoryService {
     }
   }
 
-  async getExecutionHistory(): Promise<ExecutionHistory[]> {
+  async getExecutionHistory(limit?: number): Promise<ExecutionHistory[]> {
+    if (limit !== undefined) {
+      const page = await this.getExecutionHistoryPage({}, limit, 0);
+      return page.items;
+    }
     return this.repository.findAll();
+  }
+
+  async getExecutionHistoryPage(
+    filter: ExecutionHistoryFilter = {},
+    limit = 50,
+    offset = 0
+  ): Promise<ExecutionHistoryPage> {
+    if (!Number.isInteger(limit) || limit < 1 || limit > MAX_PAGE_SIZE) {
+      throw new ValidationError(`limit must be between 1 and ${MAX_PAGE_SIZE}`);
+    }
+    if (!Number.isInteger(offset) || offset < 0) {
+      throw new ValidationError("offset must be 0 or greater");
+    }
+    for (const [name, value] of [["from", filter.from], ["to", filter.to]] as const) {
+      if (value && Number.isNaN(Date.parse(value))) {
+        throw new ValidationError(`${name} must be an ISO date`);
+      }
+    }
+    return this.repository.findPage(filter, limit, offset);
+  }
+
+  async getExecutionStats(filter: ExecutionHistoryFilter = {}): Promise<ExecutionStats> {
+    return this.repository.getStats(filter);
   }
 
   async getExecutionById(id: string): Promise<ExecutionHistory | null> {

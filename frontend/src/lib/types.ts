@@ -143,6 +143,28 @@ export interface ExecutionHistory {
   createdAt: string;
 }
 
+export interface ExecutionStats {
+  totalRequests: number;
+  avgLatency: number;
+  cacheHitRate: number;
+  failureRate: number;
+  runtimeDistribution: RuntimeStat[];
+}
+
+export interface ExecutionHistoryPage {
+  items: ExecutionHistory[];
+  totalCount: number;
+  limit: number;
+  offset: number;
+}
+
+export interface ExecutionHistoryFilter {
+  runtime?: string;
+  status?: string;
+  cacheHit?: boolean;
+  search?: string;
+}
+
 export interface RuntimeStat {
   runtime: string;
   count: number;

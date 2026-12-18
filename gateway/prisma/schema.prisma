@@ -115,5 +115,9 @@ model ExecutionHistory {
   responseTime   Int
   status         String
   createdAt      DateTime @default(now())
+
+  // Paginated history is always ordered newest-first, optionally per operation.
+  @@index([createdAt])
+  @@index([operationId, createdAt])
 }
 

@@ -1,9 +1,37 @@
-import type { ExecutionHistory, Operation, DashboardMetrics, RuntimeStat, PerformancePoint } from "./types";
+import type {
+  ExecutionHistory,
+  ExecutionStats,
+  Operation,
+  DashboardMetrics,
+  RuntimeStat,
+  PerformancePoint,
+} from "./types";
 
+/**
+ * Builds dashboard metrics. When `stats` (computed server-side over all
+ * history) is given, totals and the runtime split come from it and `history`
+ * only needs the latest rows for the timeline and recent-executions table.
+ */
 export function calculateDashboardMetrics(
   history: ExecutionHistory[],
-  operations: Operation[] = []
+  operations: Operation[] = [],
+  stats?: ExecutionStats
 ): DashboardMetrics {
+  if (stats) {
+    const local = calculateDashboardMetrics(history, operations);
+    return {
+      ...local,
+      totalRequests: stats.totalRequests,
+      avgLatency: stats.avgLatency,
+      cacheHitRate: stats.cacheHitRate,
+      failureRate: stats.failureRate,
+      runtimeDistribution: stats.runtimeDistribution.map((r) => ({
+        ...r,
+        runtime: normalizeRuntime(r.runtime),
+      })),
+    };
+  }
+
   const totalRequests = history.length;
 
   if (totalRequests === 0) {
