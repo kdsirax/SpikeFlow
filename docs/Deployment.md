@@ -85,7 +85,7 @@ services:
     depends_on:
       - postgres
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-khushal3526}@postgres:5432/${POSTGRES_DB:-spikeflow}?schema=public
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-khushal3526}@postgres:5432/${POSTGRES_DB:-spikeflow}?schema=products
       PORT: 5000
     ports:
       - "5000:5000"
