@@ -1,6 +1,6 @@
 import { ApolloServer } from "@apollo/server";
 import { unwrapResolverError } from "@apollo/server/errors";
-import { startStandaloneServer } from "@apollo/server/standalone";
+import { expressMiddleware } from "@as-integrations/express5";
 import express from "express";
 import cors from "cors";
 
@@ -130,41 +130,46 @@ export const server = new ApolloServer<GraphQLContext>({
   },
 });
 
-// ─── Gateway Express app (POST /gateway forwarding proxy) ────────────────────
-function startGatewayServer() {
+// ─── Single HTTP server ──────────────────────────────────────────────────────
+// Both the management API (/graphql) and the forwarding proxy (/gateway) are
+// served from one Express app on PORT, matching docker-compose, nginx and the README.
+export async function startServer() {
+  await server.start();
+
   const app = express();
   app.use(cors());
-  app.use(express.json());
+  app.use(express.json({ limit: "10mb" }));
 
-  // Step 1: POST /gateway — accepts any GraphQL query and forwards it upstream
+  app.get("/health", (_req, res) => {
+    res.status(200).json({ status: "ok" });
+  });
+
+  // POST /gateway — accepts any named GraphQL operation and forwards it upstream
   app.use("/gateway", gatewayRouter);
 
-  const GATEWAY_PORT = 4001;
-  app.listen(GATEWAY_PORT, () => {
-    logger.info(`   • GraphQL forwarding proxy →  http://localhost:${GATEWAY_PORT}/gateway`);
-  });
-}
+  // /graphql — Apollo management API
+  app.use(
+    "/graphql",
+    expressMiddleware(server, {
+      context: async () => ({
+        organizationService,
+        applicationService,
+        graphqlServiceService,
+        operationService,
+        routingPolicyService,
+        decisionEngineService,
+        runtimeService,
+        executionHistoryService,
+      }),
+    })
+  );
 
-// ─── Apollo management API (GraphQL Studio) ──────────────────────────────────
-export async function startServer() {
-  // Start the Express gateway on port 4001
-  startGatewayServer();
-
-  // Start Apollo's standalone server on port 4000
-  const { url } = await startStandaloneServer(server, {
-    context: async () => ({
-      organizationService,
-      applicationService,
-      graphqlServiceService,
-      operationService,
-      routingPolicyService,
-      decisionEngineService,
-      runtimeService,
-      executionHistoryService,
-    }),
-    listen: { port: 4000 },
+  const port = Number(process.env.PORT) || 4000;
+  await new Promise<void>((resolve, reject) => {
+    app.listen(port, (err?: Error) => (err ? reject(err) : resolve()));
   });
 
   logger.info(`🚀 Application started:`);
-  logger.info(`   • GraphQL management API  →  ${url}`);
+  logger.info(`   • GraphQL management API  →  http://localhost:${port}/graphql`);
+  logger.info(`   • GraphQL forwarding proxy →  http://localhost:${port}/gateway`);
 }

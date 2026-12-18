@@ -6,7 +6,7 @@ async function bootstrap() {
   // 1. Connect to Redis before starting any server
   await connectRedis();
 
-  // 2. Start Express gateway (port 4001) + Apollo management API (port 4000)
+  // 2. Start the HTTP server: /graphql (management API) + /gateway (proxy) on PORT
   await startServer();
 }
 
