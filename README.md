@@ -342,7 +342,7 @@ NEXT_PUBLIC_API_URL="http://localhost:4000/graphql"
 
 In `product-service/.env.local` (the product service uses its own `products` schema so its `prisma db push` never touches the gateway's tables):
 ```ini
-DATABASE_URL="postgresql://postgres:khushal3526@localhost:5432/spikeflow?schema=products"
+DATABASE_URL="postgresql://postgres:<POSTGRES_PASSWORD>@localhost:5432/spikeflow?schema=products"
 PORT=5000
 ```
 
