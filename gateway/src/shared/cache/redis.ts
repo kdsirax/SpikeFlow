@@ -20,9 +20,15 @@ redisClient.on("reconnecting", () => {
 
 /**
  * Call once at bootstrap. Idempotent — safe to call even if already open.
+ *
+ * Does not block startup: if Redis is unreachable the server still starts,
+ * the cache runs fail-open (see CacheService), and the client keeps
+ * reconnecting in the background.
  */
 export async function connectRedis(): Promise<void> {
-  if (!redisClient.isOpen) {
-    await redisClient.connect();
-  }
+  if (redisClient.isOpen) return;
+
+  redisClient.connect().catch((err: unknown) => {
+    logger.error({ err }, "Initial Redis connection failed; running without cache until it recovers");
+  });
 }
