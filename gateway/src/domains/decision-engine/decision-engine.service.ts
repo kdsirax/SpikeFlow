@@ -1,7 +1,7 @@
 import type { IOperationRepository } from "../operation/operation.repository.js";
 import type { IRoutingPolicyRepository } from "../routing-policy/routing-policy.repository.js";
 import type { MetricsService } from "../metrics/metrics.service.js";
-import type { RoutingDecision } from "./decison-engine.types.js";
+import type { RoutingDecision, RoutingDecisionContext } from "./decison-engine.types.js";
 import { Runtime } from "../routing-policy/routing-policy.types.js";
 import { logger } from "../../shared/logger/logger.js";
 import { NotFoundError } from "../../shared/errors/NotFoundError.js";
@@ -13,7 +13,16 @@ export class DecisionEngineService {
     private readonly metricsService: MetricsService
   ) {}
 
-  async makeRoutingDecision(operationId: string): Promise<RoutingDecision> {
+  /**
+   * Host memory % above which traffic is offloaded to serverless.
+   * Configurable via MEMORY_THRESHOLD_PERCENT (default 90).
+   */
+  private readonly memoryThresholdPercent = Number(process.env.MEMORY_THRESHOLD_PERCENT) || 90;
+
+  async makeRoutingDecision(
+    operationId: string,
+    context: RoutingDecisionContext = {}
+  ): Promise<RoutingDecision> {
     // ── Collect real system metrics ────────────────────────────────────────
     const metrics = await this.metricsService.getSystemMetrics();
 
@@ -41,11 +50,13 @@ export class DecisionEngineService {
 
     const cpuUsage = metrics.cpuUsage;
     const memoryPercent = metrics.memoryUsage.usagePercent;
+    const requestRate = context.requestRate;
     const decide = (runtime: Runtime, reason: string): RoutingDecision => ({
       runtime,
       reason,
       cpuUsage,
       memoryPercent,
+      ...(requestRate !== undefined && { requestRate }),
     });
 
     let decision: RoutingDecision;
@@ -66,16 +77,21 @@ export class DecisionEngineService {
         Runtime.SERVERLESS,
         `CPU usage (${cpuUsage}%) exceeded policy threshold (${policy.cpuThreshold}%)`
       );
-    } else if (memoryPercent > policy.requestThreshold) {
-      // requestThreshold is reused as a memory% threshold until schema is extended
+    } else if (requestRate !== undefined && requestRate > policy.requestThreshold) {
       decision = decide(
         Runtime.SERVERLESS,
-        `Memory usage (${memoryPercent}%) exceeded policy threshold (${policy.requestThreshold}%)`
+        `Request rate (${requestRate} req/min) exceeded policy threshold (${policy.requestThreshold} req/min)`
+      );
+    } else if (memoryPercent > this.memoryThresholdPercent) {
+      decision = decide(
+        Runtime.SERVERLESS,
+        `Memory usage (${memoryPercent}%) exceeded host threshold (${this.memoryThresholdPercent}%)`
       );
     } else {
+      const rateNote = requestRate !== undefined ? `, ${requestRate} req/min` : "";
       decision = decide(
         policy.preferredRuntime,
-        `Metrics within thresholds — CPU ${cpuUsage}%, Memory ${memoryPercent}%; using preferred runtime`
+        `Metrics within thresholds — CPU ${cpuUsage}%, Memory ${memoryPercent}%${rateNote}; using preferred runtime`
       );
     }
 
@@ -83,7 +99,7 @@ export class DecisionEngineService {
     return decision;
   }
 
-  async makeDecision(operationId: string): Promise<RoutingDecision> {
-    return this.makeRoutingDecision(operationId);
+  async makeDecision(operationId: string, context?: RoutingDecisionContext): Promise<RoutingDecision> {
+    return this.makeRoutingDecision(operationId, context);
   }
 }

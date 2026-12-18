@@ -49,6 +49,8 @@ services:
       # Optional: sent as "Authorization: Bearer <token>" to serverless endpoints
       SERVERLESS_AUTH_TOKEN: ${SERVERLESS_AUTH_TOKEN:-}
       SERVERLESS_TIMEOUT_MS: ${SERVERLESS_TIMEOUT_MS:-30000}
+      # Host memory % above which traffic is offloaded to serverless
+      MEMORY_THRESHOLD_PERCENT: ${MEMORY_THRESHOLD_PERCENT:-90}
       PORT: 4000
 
     ports:

@@ -219,6 +219,13 @@ return {
 };
 ```
 
+### Signals the engine uses
+
+- **CPU:** host CPU % compared with the policy's `cpuThreshold`.
+- **Request velocity:** requests for the operation in the last 60 seconds, compared with the policy's `requestThreshold` (req/min). Counts are kept in Redis per-second buckets, so all gateway instances share them. During a Redis outage each instance falls back to its own in-memory window.
+- **Memory:** host memory % compared with `MEMORY_THRESHOLD_PERCENT` (default `90`).
+- **Database mutations** (`MUTATION` with `requiresDatabase`) always stay on Docker.
+
 ### Routing Decision Matrix
 
 | Operation Priority | DB Affinity | CPU Utilization | Policy Status | Selected Runtime | Rationale |

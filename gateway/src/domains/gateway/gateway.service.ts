@@ -9,6 +9,7 @@ import type { CreateExecutionHistoryInput } from "../execution-history/execution
 import type { GatewayForwardRequest, GatewayForwardResult } from "./gateway.types.js";
 import { logger } from "../../shared/logger/logger.js";
 import { Runtime } from "../routing-policy/routing-policy.types.js";
+import { RequestRateService } from "../metrics/request-rate.service.js";
 
 export class GatewayService {
   constructor(
@@ -16,7 +17,8 @@ export class GatewayService {
     private readonly requestResolverService: RequestResolverService,
     private readonly decisionEngineService: DecisionEngineService,
     private readonly runtimeExecutorService: RuntimeExecutorService | RuntimeService,
-    private readonly executionHistoryService?: ExecutionHistoryService
+    private readonly executionHistoryService?: ExecutionHistoryService,
+    private readonly requestRateService: RequestRateService = new RequestRateService()
   ) {}
 
   /**
@@ -45,7 +47,8 @@ export class GatewayService {
       await this.requestResolverService.resolve(operationName);
 
     // ── Phase 5: Runtime Decision (CPU + Memory evaluation) ─────────────────
-    let decision = await this.decisionEngineService.makeRoutingDecision(operation.id);
+    const requestRate = await this.requestRateService.recordAndGetRate(operation.id);
+    let decision = await this.decisionEngineService.makeRoutingDecision(operation.id, { requestRate });
 
     // Serverless offload needs a serverless endpoint on the service. Without one,
     // keep serving the request on the container instead of failing it.

@@ -567,6 +567,39 @@ async function runSprint22Tests() {
     "SERVERLESS decision without a serverless endpoint falls back to Docker"
   );
 
+  // Test 5.2c: Request velocity above requestThreshold offloads to Serverless
+  mockMetrics.mockCpu = 20;
+  const burstOperation = await opRepo.create({
+    name: "GetBurstProducts",
+    type: "QUERY",
+    estimatedCost: "LOW",
+    cacheable: true,
+    requiresDatabase: false,
+    priority: "LOW",
+    graphQLServiceId: dummyService.id,
+  });
+  await polRepo.create({
+    operationId: burstOperation.id,
+    preferredRuntime: Runtime.DOCKER,
+    cpuThreshold: 70,
+    requestThreshold: 2, // at most 2 requests per minute on Docker
+    enabled: true,
+  });
+  const burstRuntimes: string[] = [];
+  for (let i = 0; i < 3; i++) {
+    const res = await fetch("http://localhost:9875/gateway", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: "query GetBurstProducts { products { id name } }" }),
+    });
+    const body: any = await res.json();
+    burstRuntimes.push(body.data?.runtime === "Serverless" ? "SERVERLESS" : "DOCKER");
+  }
+  assert(
+    burstRuntimes.join(",") === "DOCKER,DOCKER,SERVERLESS",
+    "Request velocity above requestThreshold (3 > 2 req/min) offloads to Serverless"
+  );
+
   // Test 5.3: Gateway with custom registered executor (e.g. K8s preferred)
   const k8sOperation = await opRepo.create({
     name: "RunBatchCompute",
