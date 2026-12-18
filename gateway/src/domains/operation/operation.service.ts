@@ -3,6 +3,7 @@ import type { IGraphQLServiceRepository } from "../graphql-service/graphql-servi
 import type { CreateOperationInput, UpdateOperationInput, Operation } from "./operation.types.js";
 import { CacheKeys, CacheService } from "../../shared/cache/cache.service.js";
 import { NotFoundError } from "../../shared/errors/NotFoundError.js";
+import { ValidationError } from "../../shared/errors/ValidationError.js";
 import { logger } from "../../shared/logger/logger.js";
 
 export class OperationService {
@@ -17,6 +18,8 @@ export class OperationService {
     if (!service) {
       throw new NotFoundError("GraphQL Service not found");
     }
+
+    await this.assertNameAvailable(input.name);
 
     const created = await this.repository.create(input);
     logger.info({ operationId: created.id, name: created.name }, "Operation created");
@@ -34,6 +37,10 @@ export class OperationService {
       if (!service) {
         throw new NotFoundError("GraphQL Service not found");
       }
+    }
+
+    if (input.name !== undefined && input.name !== existing.name) {
+      await this.assertNameAvailable(input.name, id);
     }
 
     const updated = await this.repository.update(id, input);
@@ -63,6 +70,19 @@ export class OperationService {
 
   async getOperationById(id: string): Promise<Operation | null> {
     return this.repository.findById(id);
+  }
+
+  /**
+   * The gateway routes a request by its GraphQL operation name alone, so a
+   * name must identify exactly one registered operation.
+   */
+  private async assertNameAvailable(name: string, exceptId?: string): Promise<void> {
+    const clash = await this.repository.findByName(name);
+    if (clash && clash.id !== exceptId) {
+      throw new ValidationError(
+        `An operation named '${name}' is already registered. Operation names must be unique because the gateway routes by name.`
+      );
+    }
   }
 
   /**
