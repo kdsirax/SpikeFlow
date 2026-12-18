@@ -70,7 +70,10 @@ export default function OrganizationsPage() {
   }, []);
 
   useEffect(() => {
-    fetchData(true);
+    // Kick off the initial load outside the effect body so state updates
+    // happen in a callback, not synchronously during the effect.
+    const timer = setTimeout(() => fetchData(true), 0);
+    return () => clearTimeout(timer);
   }, [fetchData]);
 
   // App count per org
