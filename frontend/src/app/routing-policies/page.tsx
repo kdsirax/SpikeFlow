@@ -23,7 +23,6 @@ import {
   Trash2,
   Server,
   Zap,
-  Layers,
   Cpu,
   Activity,
   CheckCircle2,
@@ -92,7 +91,10 @@ export default function RoutingPoliciesPage() {
   }, []);
 
   useEffect(() => {
-    fetchData(true);
+    // Kick off the initial load outside the effect body so state updates
+    // happen in a callback, not synchronously during the effect.
+    const timer = setTimeout(() => fetchData(true), 0);
+    return () => clearTimeout(timer);
   }, [fetchData]);
 
   // Lookup maps
