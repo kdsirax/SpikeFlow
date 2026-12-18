@@ -1,5 +1,6 @@
 import type { IGraphQLServiceRepository } from "./graphql-service.repository.js";
 import type { IApplicationRepository } from "../application/application.repository.js";
+import type { IOperationRepository } from "../operation/operation.repository.js";
 import type {
   CreateGraphQLServiceInput,
   UpdateGraphQLServiceInput,
@@ -13,7 +14,8 @@ export class GraphQLServiceService {
   constructor(
     private readonly repository: IGraphQLServiceRepository,
     private readonly applicationRepository: IApplicationRepository,
-    private readonly cache: CacheService
+    private readonly cache: CacheService,
+    private readonly operationRepository?: IOperationRepository
   ) {}
 
   async createGraphQLService(input: CreateGraphQLServiceInput): Promise<GraphQLService> {
@@ -55,8 +57,8 @@ export class GraphQLServiceService {
       throw new NotFoundError("GraphQL Service not found");
     }
 
-    const deleted = await this.repository.delete(id);
     await this.invalidateCacheById(id);
+    const deleted = await this.repository.delete(id);
     logger.info({ serviceId: id }, "GraphQL service deleted");
     return deleted;
   }
@@ -75,6 +77,16 @@ export class GraphQLServiceService {
    */
   async invalidateCacheById(id: string): Promise<void> {
     await this.cache.delete(CacheKeys.graphqlService(id));
+
+    // The gateway resolves requests from the per-operation `resolved-request`
+    // entry, which embeds this service (endpoint included). Clear those too so
+    // an endpoint change takes effect on the next request instead of after the TTL.
+    if (this.operationRepository) {
+      const operations = await this.operationRepository.findByGraphQLServiceId(id);
+      await Promise.all(
+        operations.map((op) => this.cache.delete(CacheKeys.resolvedRequest(op.name)))
+      );
+    }
     logger.info({ serviceId: id }, "GraphQL service cache invalidated");
   }
 }
