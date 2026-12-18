@@ -16,6 +16,7 @@ import { ValidationError } from "../../shared/errors/ValidationError.js";
 import { AppError } from "../../shared/errors/AppError.js";
 import { UpstreamResponseError } from "../../shared/errors/UpstreamResponseError.js";
 import { logger } from "../../shared/logger/logger.js";
+import { gatewayRejectedTotal } from "../../shared/metrics/prometheus.js";
 
 // Wire up the full dependency chain
 const operationRepository = new PrismaOperationRepository();
@@ -64,6 +65,12 @@ export function createGatewayRouter(customGatewayService: GatewayService = gatew
   router.post(
     "/",
     async (req: Request, res: Response): Promise<void> => {
+      res.on("finish", () => {
+        if (res.statusCode >= 400) {
+          gatewayRejectedTotal.inc({ status_code: String(res.statusCode) });
+        }
+      });
+
       const { query, variables } = req.body as {
         query?: string;
         variables?: Record<string, unknown>;

@@ -288,6 +288,22 @@ Every request forwarded through SpikeFlow produces an immutable `ExecutionHistor
 
 ---
 
+### Prometheus metrics
+
+The gateway exposes `GET /metrics` on port 4000 for Prometheus. It is deliberately not proxied through nginx.
+
+| Metric | Labels | Meaning |
+| :--- | :--- | :--- |
+| `spikeflow_gateway_requests_total` | operation, runtime, status, cache | Executed requests |
+| `spikeflow_gateway_request_duration_seconds` | operation, runtime, status | Execution latency histogram |
+| `spikeflow_routing_decisions_total` | runtime, trigger (`cpu`, `request_rate`, `memory`, `db_mutation`, `policy_disabled`, `preferred`) | Why each runtime was chosen |
+| `spikeflow_gateway_rejected_total` | status_code | Gateway responses with status 400 and above |
+| `spikeflow_process_*`, `spikeflow_nodejs_*` | | Node.js process defaults (CPU, memory, event loop, GC) |
+
+### Rate limiting
+
+nginx limits each client IP to 100 req/s on `/gateway` (burst 200) and 20 req/s on `/graphql` (burst 40). Requests beyond that get `429`.
+
 ## 🖥️ Developer Management Dashboard
 
 The Next.js 16 management frontend provides full lifecycle governance and live observability:

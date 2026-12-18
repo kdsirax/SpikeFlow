@@ -10,6 +10,7 @@ import type { GatewayForwardRequest, GatewayForwardResult } from "./gateway.type
 import { logger } from "../../shared/logger/logger.js";
 import { Runtime } from "../routing-policy/routing-policy.types.js";
 import { RequestRateService } from "../metrics/request-rate.service.js";
+import { decisionTrigger, observeExecution, routingDecisionsTotal } from "../../shared/metrics/prometheus.js";
 
 export class GatewayService {
   constructor(
@@ -65,6 +66,11 @@ export class GatewayService {
       };
     }
 
+    routingDecisionsTotal.inc({
+      runtime: String(decision.runtime).toUpperCase(),
+      trigger: decisionTrigger(decision.reason),
+    });
+
     const forwardUrl = graphqlService.endpoint;
 
     logger.debug(
@@ -112,11 +118,24 @@ export class GatewayService {
         responseTime,
         status: "FAILED",
       });
+      observeExecution({
+        operation: operationName,
+        runtime: decision.runtime,
+        status: "FAILED",
+        cacheHit,
+        durationMs: responseTime,
+      });
 
       throw executionError;
     }
 
     const responseTime = Math.round(performance.now() - executionStartTime);
+
+    // An upstream that answered with only errors (no data) did not succeed.
+    const status =
+      Array.isArray(result.errors) && result.errors.length > 0 && result.data == null
+        ? "FAILED"
+        : "SUCCESS";
 
     // ── Phase 7: Record Execution History (Persistent Observability) ────────
     await this.recordHistorySafely({
@@ -127,10 +146,14 @@ export class GatewayService {
       memoryUsage: decision.memoryPercent,
       cacheHit,
       responseTime,
-      // An upstream that answered with only errors (no data) did not succeed.
-      status: Array.isArray(result.errors) && result.errors.length > 0 && result.data == null
-        ? "FAILED"
-        : "SUCCESS",
+      status,
+    });
+    observeExecution({
+      operation: operationName,
+      runtime: decision.runtime,
+      status,
+      cacheHit,
+      durationMs: responseTime,
     });
 
     // ── Phase 8: Structured Telemetry Logging ──────────────────────────────
