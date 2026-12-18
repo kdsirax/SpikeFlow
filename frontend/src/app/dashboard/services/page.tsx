@@ -6,7 +6,7 @@ import { ErrorState } from "@/components/dashboard/ErrorState";
 import { graphqlRequest } from "@/lib/graphql";
 import { GET_SERVICES } from "@/lib/queries";
 import type { GraphQLService, Operation } from "@/lib/types";
-import { Server, Globe, Activity, Calendar, Layers } from "lucide-react";
+import { Server, Globe, Calendar, Layers } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 
 interface ServicesResponse {
@@ -41,7 +41,10 @@ export default function ServicesPage() {
   }, []);
 
   useEffect(() => {
-    fetchData(true);
+    // Kick off the initial load outside the effect body so state updates
+    // happen in a callback, not synchronously during the effect.
+    const timer = setTimeout(() => fetchData(true), 0);
+    return () => clearTimeout(timer);
   }, [fetchData]);
 
   // Compute operations count per service

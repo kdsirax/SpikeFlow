@@ -50,14 +50,18 @@ export default function DashboardOverviewPage() {
   }, []);
 
   useEffect(() => {
-    fetchData(true);
+    // Initial load runs in a callback so state updates aren't synchronous in the effect.
+    const initial = setTimeout(() => fetchData(true), 0);
 
     // Optional 15-second gentle polling to automatically reflect new traffic
     const interval = setInterval(() => {
       fetchData(false);
     }, 15000);
 
-    return () => clearInterval(interval);
+    return () => {
+      clearTimeout(initial);
+      clearInterval(interval);
+    };
   }, [fetchData]);
 
   return (

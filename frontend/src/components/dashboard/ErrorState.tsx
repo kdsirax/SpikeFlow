@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, RefreshCw, ServerOff } from "lucide-react";
+import { RefreshCw, ServerOff } from "lucide-react";
 
 interface ErrorStateProps {
   message?: string;

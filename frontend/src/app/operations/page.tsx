@@ -22,7 +22,6 @@ import type {
   EstimatedCost,
   Priority,
 } from "@/lib/types";
-import { formatDate } from "@/lib/utils";
 import {
   Layers,
   Plus,
@@ -103,7 +102,10 @@ export default function OperationsPage() {
   }, []);
 
   useEffect(() => {
-    fetchData(true);
+    // Kick off the initial load outside the effect body so state updates
+    // happen in a callback, not synchronously during the effect.
+    const timer = setTimeout(() => fetchData(true), 0);
+    return () => clearTimeout(timer);
   }, [fetchData]);
 
   // Lookup maps

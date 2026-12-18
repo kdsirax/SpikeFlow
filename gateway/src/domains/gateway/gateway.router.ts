@@ -14,6 +14,7 @@ import { cacheService } from "../../shared/cache/cache.service.js";
 import { NotFoundError } from "../../shared/errors/NotFoundError.js";
 import { ValidationError } from "../../shared/errors/ValidationError.js";
 import { AppError } from "../../shared/errors/AppError.js";
+import { UpstreamResponseError } from "../../shared/errors/UpstreamResponseError.js";
 import { logger } from "../../shared/logger/logger.js";
 
 // Wire up the full dependency chain
@@ -97,6 +98,11 @@ export function createGatewayRouter(customGatewayService: GatewayService = gatew
         if (error instanceof ValidationError) {
           logger.warn({ message: error.message }, "Gateway validation error");
           res.status(400).json({ errors: [{ message: error.message }] });
+          return;
+        }
+
+        if (error instanceof UpstreamResponseError) {
+          res.status(error.statusCode).json(error.body);
           return;
         }
 

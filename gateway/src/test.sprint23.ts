@@ -450,7 +450,12 @@ async function runSprint23Tests() {
     }),
   });
 
-  assert(failedReq.status === 500, "Gateway returns HTTP 500 for upstream failure");
+  assert(failedReq.status === 500, "Gateway mirrors upstream HTTP 500 status");
+  const failedBody = (await failedReq.json()) as { errors?: Array<{ message: string }> };
+  assert(
+    failedBody.errors?.[0]?.message === "Internal Upstream Error",
+    "Gateway passes upstream GraphQL errors through to the client"
+  );
   const failedHistories = await executionHistoryService.getExecutionHistory();
   const latestFailed = failedHistories[0]!;
   assert(latestFailed.status === "FAILED", "ExecutionHistory captured status = FAILED for failed execution");

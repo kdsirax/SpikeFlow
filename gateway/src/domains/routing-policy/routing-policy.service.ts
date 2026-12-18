@@ -78,6 +78,12 @@ export class RoutingPolicyService {
    */
   async invalidateCacheByOperationId(operationId: string): Promise<void> {
     await this.cache.delete(CacheKeys.routingPolicy(operationId));
+
+    // The gateway's `resolved-request` entry embeds the policy; clear it too.
+    const operation = await this.operationRepository.findById(operationId);
+    if (operation) {
+      await this.cache.delete(CacheKeys.resolvedRequest(operation.name));
+    }
     logger.info({ operationId }, "Routing policy cache invalidated");
   }
 }

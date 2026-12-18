@@ -107,7 +107,10 @@ export class GatewayService {
       memoryUsage: decision.memoryPercent,
       cacheHit,
       responseTime,
-      status: "SUCCESS",
+      // An upstream that answered with only errors (no data) did not succeed.
+      status: Array.isArray(result.errors) && result.errors.length > 0 && result.data == null
+        ? "FAILED"
+        : "SUCCESS",
     });
 
     // ── Phase 8: Structured Telemetry Logging ──────────────────────────────
