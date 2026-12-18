@@ -12,6 +12,11 @@ export function handlePrismaError(error: unknown): never {
     if (error.code === "P2025") {
       throw new NotFoundError("Requested record not found");
     }
+    if (error.code === "P2003") {
+      throw new ValidationError(
+        "This record is still referenced by other records. Delete or reassign its children first."
+      );
+    }
   }
   throw error as Error;
 }
