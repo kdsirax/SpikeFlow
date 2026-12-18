@@ -8,6 +8,13 @@ export interface RoutingDecision {
   reason: string;
   cpuUsage?: number;
   memoryPercent?: number;
+  /** Requests for this operation in the last 60s, when the caller tracked it. */
+  requestRate?: number;
+}
+
+export interface RoutingDecisionContext {
+  /** Current request velocity for the operation (requests per minute). */
+  requestRate?: number | undefined;
 }
 
 export type RuntimeDecision = RoutingDecision;

@@ -6,16 +6,23 @@ import { RecentExecutions } from "@/components/dashboard/RecentExecutions";
 import { ErrorState } from "@/components/dashboard/ErrorState";
 import { graphqlRequest } from "@/lib/graphql";
 import { GET_EXECUTION_HISTORY } from "@/lib/queries";
-import type { ExecutionHistory, Operation } from "@/lib/types";
-import { Search, Filter } from "lucide-react";
+import type { ExecutionHistory, ExecutionHistoryFilter, Operation } from "@/lib/types";
+import { Search, Filter, ChevronLeft, ChevronRight } from "lucide-react";
 
 interface ExecutionHistoryResponse {
-  executionHistory: ExecutionHistory[];
+  executionHistoryPage: {
+    items: ExecutionHistory[];
+    totalCount: number;
+  };
   operations: Operation[];
 }
 
+const PAGE_SIZE = 50;
+
 export default function ExecutionsPage() {
   const [executions, setExecutions] = useState<ExecutionHistory[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const [page, setPage] = useState(0);
   const [operations, setOperations] = useState<Operation[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -27,6 +34,23 @@ export default function ExecutionsPage() {
   const [runtimeFilter, setRuntimeFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [cacheFilter, setCacheFilter] = useState("ALL");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+
+  // Debounce the search box so typing doesn't fire a request per keystroke.
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(searchQuery.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  // Filters are applied by the server; rebuild them when any control changes.
+  const filter = useMemo<ExecutionHistoryFilter>(() => {
+    const f: ExecutionHistoryFilter = {};
+    if (debouncedSearch) f.search = debouncedSearch;
+    if (runtimeFilter !== "ALL") f.runtime = runtimeFilter;
+    if (statusFilter !== "ALL") f.status = statusFilter;
+    if (cacheFilter !== "ALL") f.cacheHit = cacheFilter === "HIT";
+    return f;
+  }, [debouncedSearch, runtimeFilter, statusFilter, cacheFilter]);
 
   const fetchData = useCallback(async (showLoading = true) => {
     if (showLoading) setIsLoading(true);
@@ -34,8 +58,13 @@ export default function ExecutionsPage() {
 
     setError(null);
     try {
-      const data = await graphqlRequest<ExecutionHistoryResponse>(GET_EXECUTION_HISTORY);
-      setExecutions(data.executionHistory || []);
+      const data = await graphqlRequest<ExecutionHistoryResponse>(GET_EXECUTION_HISTORY, {
+        filter,
+        limit: PAGE_SIZE,
+        offset: page * PAGE_SIZE,
+      });
+      setExecutions(data.executionHistoryPage?.items || []);
+      setTotalCount(data.executionHistoryPage?.totalCount ?? 0);
       setOperations(data.operations || []);
       setLastUpdated(new Date());
     } catch (err) {
@@ -44,7 +73,7 @@ export default function ExecutionsPage() {
       setIsLoading(false);
       setIsRefreshing(false);
     }
-  }, []);
+  }, [filter, page]);
 
   useEffect(() => {
     // Kick off the initial load outside the effect body so state updates
@@ -53,45 +82,9 @@ export default function ExecutionsPage() {
     return () => clearTimeout(timer);
   }, [fetchData]);
 
-  // Build Operation Name Lookup Map
-  const opMap = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const op of operations) {
-      map.set(op.id, op.name);
-    }
-    return map;
-  }, [operations]);
-
-  // Filtered Executions
-  const filteredExecutions = useMemo(() => {
-    return executions.filter((exec) => {
-      const opName = (opMap.get(exec.operationId) || "").toLowerCase();
-      const opId = exec.operationId.toLowerCase();
-      const execId = exec.id.toLowerCase();
-      const q = searchQuery.toLowerCase().trim();
-
-      // Search match
-      if (q && !opName.includes(q) && !opId.includes(q) && !execId.includes(q)) {
-        return false;
-      }
-
-      // Runtime filter
-      if (runtimeFilter !== "ALL" && exec.runtimeChosen.toUpperCase() !== runtimeFilter) {
-        return false;
-      }
-
-      // Status filter
-      if (statusFilter !== "ALL" && exec.status.toUpperCase() !== statusFilter) {
-        return false;
-      }
-
-      // Cache filter
-      if (cacheFilter === "HIT" && !exec.cacheHit) return false;
-      if (cacheFilter === "MISS" && exec.cacheHit) return false;
-
-      return true;
-    });
-  }, [executions, opMap, searchQuery, runtimeFilter, statusFilter, cacheFilter]);
+  const pageCount = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+  const firstRow = totalCount === 0 ? 0 : page * PAGE_SIZE + 1;
+  const lastRow = Math.min(totalCount, (page + 1) * PAGE_SIZE);
 
   return (
     <div className="flex-1 flex flex-col">
@@ -121,7 +114,10 @@ export default function ExecutionsPage() {
                   type="text"
                   placeholder="Search by operation or ID..."
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setPage(0);
+                  }}
                   className="w-full bg-slate-950/80 border border-slate-800 rounded-lg pl-9 pr-4 py-2 text-xs text-slate-200 placeholder:text-slate-400 font-mono focus:outline-none focus:border-cyan-500/50"
                 />
               </div>
@@ -136,7 +132,10 @@ export default function ExecutionsPage() {
                 {/* Runtime Filter */}
                 <select
                   value={runtimeFilter}
-                  onChange={(e) => setRuntimeFilter(e.target.value)}
+                  onChange={(e) => {
+                    setRuntimeFilter(e.target.value);
+                    setPage(0);
+                  }}
                   className="bg-slate-950/80 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 font-mono focus:outline-none"
                 >
                   <option value="ALL">All Runtimes</option>
@@ -148,7 +147,10 @@ export default function ExecutionsPage() {
                 {/* Status Filter */}
                 <select
                   value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
+                  onChange={(e) => {
+                    setStatusFilter(e.target.value);
+                    setPage(0);
+                  }}
                   className="bg-slate-950/80 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 font-mono focus:outline-none"
                 >
                   <option value="ALL">All Statuses</option>
@@ -159,7 +161,10 @@ export default function ExecutionsPage() {
                 {/* Cache Filter */}
                 <select
                   value={cacheFilter}
-                  onChange={(e) => setCacheFilter(e.target.value)}
+                  onChange={(e) => {
+                    setCacheFilter(e.target.value);
+                    setPage(0);
+                  }}
                   className="bg-slate-950/80 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 font-mono focus:outline-none"
                 >
                   <option value="ALL">All Cache</option>
@@ -172,13 +177,38 @@ export default function ExecutionsPage() {
             {/* Results count info */}
             <div className="flex items-center justify-between text-xs font-mono text-slate-400 px-1">
               <span>
-                Showing {filteredExecutions.length} of {executions.length} executions
+                Showing {firstRow}–{lastRow} of {totalCount.toLocaleString()} executions
               </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPage((p) => Math.max(0, p - 1))}
+                  disabled={page === 0 || isLoading || isRefreshing}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-800 bg-slate-950/80 text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed hover:border-cyan-500/50"
+                  aria-label="Previous page"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                  Prev
+                </button>
+                <span>
+                  Page {page + 1} of {pageCount}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))}
+                  disabled={page + 1 >= pageCount || isLoading || isRefreshing}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-800 bg-slate-950/80 text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed hover:border-cyan-500/50"
+                  aria-label="Next page"
+                >
+                  Next
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
 
             {/* Executions Table */}
             <RecentExecutions
-              executions={filteredExecutions}
+              executions={executions}
               operations={operations}
               isLoading={isLoading}
               viewAllLink={false}

@@ -6,6 +6,8 @@ export interface ExecutionRequest {
   operationName?: string | undefined;
   requestId?: string | undefined;
   targetUrl?: string | undefined;
+  /** Serverless HTTP endpoint for the target service, used by the SERVERLESS executor. */
+  serverlessUrl?: string | undefined;
   decision?: RuntimeDecision | undefined;
   operationId?: string | undefined;
   metadata?: Record<string, unknown> | undefined;

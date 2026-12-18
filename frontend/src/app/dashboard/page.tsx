@@ -11,11 +11,12 @@ import { ErrorState } from "@/components/dashboard/ErrorState";
 import { graphqlRequest } from "@/lib/graphql";
 import { GET_DASHBOARD_DATA } from "@/lib/queries";
 import { calculateDashboardMetrics } from "@/lib/utils";
-import type { ExecutionHistory, Operation, DashboardMetrics } from "@/lib/types";
+import type { ExecutionHistory, ExecutionStats, Operation, DashboardMetrics } from "@/lib/types";
 import { Activity, Clock, Database, AlertCircle } from "lucide-react";
 
 interface DashboardDataResponse {
-  executionHistory: ExecutionHistory[];
+  executionStats: ExecutionStats;
+  executionHistoryPage: { items: ExecutionHistory[] };
   operations: Operation[];
 }
 
@@ -35,8 +36,9 @@ export default function DashboardOverviewPage() {
     try {
       const data = await graphqlRequest<DashboardDataResponse>(GET_DASHBOARD_DATA);
       const computed = calculateDashboardMetrics(
-        data.executionHistory || [],
-        data.operations || []
+        data.executionHistoryPage?.items || [],
+        data.operations || [],
+        data.executionStats
       );
       setMetrics(computed);
       setRawOperations(data.operations || []);

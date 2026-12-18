@@ -14,7 +14,13 @@ import { DockerRuntimeExecutor } from "./domains/runtime/docker.executor.js";
 import { ServerlessRuntimeExecutor } from "./domains/runtime/serverless.executor.js";
 import { ExecutionHistoryService } from "./domains/execution-history/execution-history.service.js";
 import type { IExecutionHistoryRepository } from "./domains/execution-history/execution-history.repository.js";
-import type { ExecutionHistory, CreateExecutionHistoryInput } from "./domains/execution-history/execution-history.types.js";
+import type {
+  ExecutionHistory,
+  CreateExecutionHistoryInput,
+  ExecutionHistoryFilter,
+  ExecutionHistoryPage,
+  ExecutionStats,
+} from "./domains/execution-history/execution-history.types.js";
 import { MetricsService } from "./domains/metrics/metrics.service.js";
 import { CacheService } from "./shared/cache/cache.service.js";
 import { Runtime } from "./domains/routing-policy/routing-policy.types.js";
@@ -222,6 +228,35 @@ class MockExecutionHistoryRepository implements IExecutionHistoryRepository {
   async findByOperationId(operationId: string): Promise<ExecutionHistory[]> {
     return this.records.filter((r) => r.operationId === operationId).reverse();
   }
+
+  private applyFilter(filter: ExecutionHistoryFilter): ExecutionHistory[] {
+    return [...this.records].reverse().filter((r) =>
+      (!filter.operationId || r.operationId === filter.operationId) &&
+      (!filter.runtime || r.runtimeChosen.toUpperCase() === filter.runtime.toUpperCase()) &&
+      (!filter.status || r.status.toUpperCase() === filter.status.toUpperCase()) &&
+      (filter.cacheHit === undefined || r.cacheHit === filter.cacheHit)
+    );
+  }
+
+  async findPage(filter: ExecutionHistoryFilter, limit: number, offset: number): Promise<ExecutionHistoryPage> {
+    const all = this.applyFilter(filter);
+    return { items: all.slice(offset, offset + limit), totalCount: all.length, limit, offset };
+  }
+
+  async getStats(filter: ExecutionHistoryFilter): Promise<ExecutionStats> {
+    const all = this.applyFilter(filter);
+    const total = all.length;
+    const pct = (n: number) => (total === 0 ? 0 : Math.round((n / total) * 100));
+    const counts = new Map<string, number>();
+    for (const r of all) counts.set(r.runtimeChosen.toUpperCase(), (counts.get(r.runtimeChosen.toUpperCase()) ?? 0) + 1);
+    return {
+      totalRequests: total,
+      avgLatency: total === 0 ? 0 : Math.round(all.reduce((s, r) => s + r.responseTime, 0) / total),
+      cacheHitRate: pct(all.filter((r) => r.cacheHit).length),
+      failureRate: pct(all.filter((r) => r.status === "FAILED").length),
+      runtimeDistribution: [...counts.entries()].map(([runtime, count]) => ({ runtime, count, percentage: pct(count) })),
+    };
+  }
 }
 
 class MockMetricsService extends MetricsService {
@@ -300,6 +335,8 @@ async function runSprint23Tests() {
   const dummyService = await svcRepo.create({
     name: "Observability Product Service",
     endpoint: "http://localhost:9776/graphql",
+    // The mock upstream also stands in for the serverless endpoint in Test 6.
+    serverlessEndpoint: "http://localhost:9776/graphql",
     environment: "production",
     applicationId: "app-obs-1",
   });
@@ -502,6 +539,35 @@ async function runSprint23Tests() {
   assert(slsRecord.runtimeChosen === "SERVERLESS", "ExecutionHistory recorded runtimeChosen = SERVERLESS");
   assert(slsRecord.cpuUsage === 92, "ExecutionHistory recorded cpuUsage = 92%");
   assert(slsRecord.status === "SUCCESS", "ExecutionHistory recorded status = SUCCESS");
+
+  // ── TEST 7: Pagination, filters and stats ────────────────────────────────
+  console.log("\n--- Test 7: Paginated history, filters and stats ---");
+  const allCount = (await executionHistoryService.getExecutionHistory()).length;
+  const page1 = await executionHistoryService.getExecutionHistoryPage({}, 2, 0);
+  assert(page1.items.length === 2 && page1.totalCount === allCount, "Page returns `limit` items and the full totalCount");
+  const page2 = await executionHistoryService.getExecutionHistoryPage({}, 2, 2);
+  assert(page2.items[0]?.id !== page1.items[0]?.id, "offset moves to the next page");
+  const failedOnly = await executionHistoryService.getExecutionHistoryPage({ status: "failed" }, 50, 0);
+  assert(
+    failedOnly.totalCount > 0 && failedOnly.items.every((r) => r.status === "FAILED"),
+    "status filter is applied (case-insensitive)"
+  );
+  const capped = await executionHistoryService.getExecutionHistory(1);
+  assert(capped.length === 1, "executionHistory(limit) caps the result");
+  let badLimit = false;
+  try {
+    await executionHistoryService.getExecutionHistoryPage({}, 1000, 0);
+  } catch {
+    badLimit = true;
+  }
+  assert(badLimit, "limit above 500 is rejected");
+  const stats = await executionHistoryService.getExecutionStats({});
+  assert(
+    stats.totalRequests === allCount &&
+    stats.runtimeDistribution.some((r) => r.runtime === "SERVERLESS") &&
+    stats.failureRate > 0,
+    "executionStats aggregates totals, runtimes and failure rate"
+  );
 
   // Clean up test servers
   await new Promise((resolve) => mockUpstreamServer.close(resolve));

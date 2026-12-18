@@ -1,16 +1,31 @@
+// Aggregates are computed in the database; only the latest 30 rows are fetched
+// for the timeline and recent-executions table.
 export const GET_DASHBOARD_DATA = `#graphql
   query GetDashboardData {
-    executionHistory {
-      id
-      operationId
-      runtimeChosen
-      decisionReason
-      cpuUsage
-      memoryUsage
-      cacheHit
-      responseTime
-      status
-      createdAt
+    executionStats {
+      totalRequests
+      avgLatency
+      cacheHitRate
+      failureRate
+      runtimeDistribution {
+        runtime
+        count
+        percentage
+      }
+    }
+    executionHistoryPage(limit: 30) {
+      items {
+        id
+        operationId
+        runtimeChosen
+        decisionReason
+        cpuUsage
+        memoryUsage
+        cacheHit
+        responseTime
+        status
+        createdAt
+      }
     }
     operations {
       id
@@ -25,18 +40,23 @@ export const GET_DASHBOARD_DATA = `#graphql
 `;
 
 export const GET_EXECUTION_HISTORY = `#graphql
-  query GetExecutionHistory {
-    executionHistory {
-      id
-      operationId
-      runtimeChosen
-      decisionReason
-      cpuUsage
-      memoryUsage
-      cacheHit
-      responseTime
-      status
-      createdAt
+  query GetExecutionHistory($filter: ExecutionHistoryFilter, $limit: Int, $offset: Int) {
+    executionHistoryPage(filter: $filter, limit: $limit, offset: $offset) {
+      totalCount
+      limit
+      offset
+      items {
+        id
+        operationId
+        runtimeChosen
+        decisionReason
+        cpuUsage
+        memoryUsage
+        cacheHit
+        responseTime
+        status
+        createdAt
+      }
     }
     operations {
       id
@@ -90,6 +110,7 @@ export const GET_SERVICES_PAGE = `#graphql
       applicationId
       name
       endpoint
+      serverlessEndpoint
       environment
       createdAt
       updatedAt

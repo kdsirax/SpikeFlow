@@ -4,6 +4,7 @@ export const typeDefs = `#graphql
     applicationId: ID!
     name: String!
     endpoint: String!
+    serverlessEndpoint: String
     environment: String!
     createdAt: String!
     updatedAt: String!
@@ -13,6 +14,7 @@ export const typeDefs = `#graphql
     applicationId: ID!
     name: String!
     endpoint: String!
+    serverlessEndpoint: String
     environment: String!
   }
 
@@ -20,6 +22,8 @@ export const typeDefs = `#graphql
     applicationId: ID
     name: String
     endpoint: String
+    "Set to null to remove the serverless endpoint."
+    serverlessEndpoint: String
     environment: String
   }
 

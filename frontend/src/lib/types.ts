@@ -42,6 +42,7 @@ export interface GraphQLService {
   applicationId: string;
   name: string;
   endpoint: string;
+  serverlessEndpoint: string | null;
   environment: string;
   createdAt: string;
   updatedAt: string;
@@ -51,6 +52,7 @@ export interface CreateGraphQLServiceInput {
   applicationId: string;
   name: string;
   endpoint: string;
+  serverlessEndpoint?: string | null;
   environment: string;
 }
 
@@ -58,6 +60,7 @@ export interface UpdateGraphQLServiceInput {
   applicationId?: string;
   name?: string;
   endpoint?: string;
+  serverlessEndpoint?: string | null;
   environment?: string;
 }
 
@@ -138,6 +141,28 @@ export interface ExecutionHistory {
   responseTime: number;
   status: string;
   createdAt: string;
+}
+
+export interface ExecutionStats {
+  totalRequests: number;
+  avgLatency: number;
+  cacheHitRate: number;
+  failureRate: number;
+  runtimeDistribution: RuntimeStat[];
+}
+
+export interface ExecutionHistoryPage {
+  items: ExecutionHistory[];
+  totalCount: number;
+  limit: number;
+  offset: number;
+}
+
+export interface ExecutionHistoryFilter {
+  runtime?: string;
+  status?: string;
+  cacheHit?: boolean;
+  search?: string;
 }
 
 export interface RuntimeStat {

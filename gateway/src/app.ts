@@ -44,6 +44,7 @@ import { ExecutionHistoryService } from "./domains/execution-history/execution-h
 
 import { gatewayRouter } from "./domains/gateway/gateway.router.js";
 import { cacheService } from "./shared/cache/cache.service.js";
+import { metricsRegistry } from "./shared/metrics/prometheus.js";
 
 import { logger } from "./shared/logger/logger.js";
 
@@ -147,6 +148,12 @@ export async function startServer() {
 
   app.get("/health", (_req, res) => {
     res.status(200).json({ status: "ok" });
+  });
+
+  // GET /metrics — Prometheus scrape endpoint (not exposed through nginx)
+  app.get("/metrics", async (_req, res) => {
+    res.set("Content-Type", metricsRegistry.contentType);
+    res.send(await metricsRegistry.metrics());
   });
 
   // POST /gateway — accepts any named GraphQL operation and forwards it upstream

@@ -21,3 +21,36 @@ export interface CreateExecutionHistoryInput {
   responseTime: number;
   status: string;
 }
+
+export interface ExecutionHistoryFilter {
+  operationId?: string | undefined;
+  runtime?: string | undefined;
+  status?: string | undefined;
+  cacheHit?: boolean | undefined;
+  /** Case-insensitive match on operation name, or a prefix of the execution/operation id. */
+  search?: string | undefined;
+  /** ISO timestamps (inclusive). */
+  from?: string | undefined;
+  to?: string | undefined;
+}
+
+export interface ExecutionHistoryPage {
+  items: ExecutionHistory[];
+  totalCount: number;
+  limit: number;
+  offset: number;
+}
+
+export interface RuntimeCount {
+  runtime: string;
+  count: number;
+  percentage: number;
+}
+
+export interface ExecutionStats {
+  totalRequests: number;
+  avgLatency: number;
+  cacheHitRate: number;
+  failureRate: number;
+  runtimeDistribution: RuntimeCount[];
+}

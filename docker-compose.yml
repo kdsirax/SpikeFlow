@@ -46,6 +46,13 @@ services:
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-spikeflow}?schema=public
       REDIS_URL: redis://redis:6379
+      # Optional: sent as "Authorization: Bearer <token>" to serverless endpoints
+      SERVERLESS_AUTH_TOKEN: ${SERVERLESS_AUTH_TOKEN:-}
+      SERVERLESS_TIMEOUT_MS: ${SERVERLESS_TIMEOUT_MS:-30000}
+      # Host memory % above which traffic is offloaded to serverless
+      MEMORY_THRESHOLD_PERCENT: ${MEMORY_THRESHOLD_PERCENT:-90}
+      # Optional: OTLP/HTTP collector for traces, e.g. http://otel-collector:4318
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       PORT: 4000
 
     ports:

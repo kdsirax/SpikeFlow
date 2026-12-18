@@ -278,11 +278,35 @@ async function runSprint22Tests() {
 
   await new Promise<void>((resolve) => mockUpstreamServer.listen(9876, resolve));
 
+  // ── 1b. Mock Serverless HTTP endpoint (e.g. a Lambda function URL) ─────────
+  let serverlessCallCount = 0;
+  let serverlessReceivedHeaders: any = null;
+  const mockServerlessServer = http.createServer((req, res) => {
+    serverlessCallCount++;
+    serverlessReceivedHeaders = req.headers;
+    let body = "";
+    req.on("data", (chunk) => (body += chunk));
+    req.on("end", () => {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(
+        JSON.stringify({
+          data: {
+            runtime: "Serverless",
+            message: "Serverless execution",
+            products: [{ id: "p-sls-1", name: "Burst Capacity Node" }],
+          },
+        })
+      );
+    });
+  });
+  await new Promise<void>((resolve) => mockServerlessServer.listen(9874, resolve));
+  const SERVERLESS_URL = "http://localhost:9874/graphql";
+
   // ── 2. Test Direct Executors (DockerRuntimeExecutor & ServerlessRuntimeExecutor)
   console.log("\n--- Phase 1 & 2: Unit Testing Individual Runtime Executors ---");
 
   const dockerExecutor = new DockerRuntimeExecutor();
-  const serverlessExecutor = new ServerlessRuntimeExecutor();
+  const serverlessExecutor = new ServerlessRuntimeExecutor({ authToken: "sls-secret" });
 
   // Test 1.1: Docker executor sends HTTP POST to upstream
   const dockerResult = await dockerExecutor.execute({
@@ -300,23 +324,38 @@ async function runSprint22Tests() {
   assert(upstreamReceivedBody.operationName === "GetProducts", "Docker executor sends operationName");
   assert(upstreamReceivedBody.variables.page === 1, "Docker executor sends variables");
 
-  // Test 1.2: Serverless executor returns mock response without upstream network call
+  // Test 1.2: Serverless executor POSTs to the service's serverless endpoint
   const upstreamCountBefore = upstreamCallCount;
   const serverlessResult = await serverlessExecutor.execute({
     query: "query GetProducts { products { id name } }",
     operationName: "GetProducts",
     requestId: "req-sls-1",
+    targetUrl: "http://localhost:9876/graphql",
+    serverlessUrl: SERVERLESS_URL,
   });
   assert(
-    serverlessResult.runtime === "Serverless" &&
-    serverlessResult.message === "Mock execution" &&
-    (serverlessResult.data as any)?.runtime === "Serverless",
-    "ServerlessRuntimeExecutor returns mock execution response"
+    (serverlessResult.data as any)?.runtime === "Serverless" &&
+    (serverlessResult.data as any)?.message === "Serverless execution",
+    "ServerlessRuntimeExecutor forwards to the serverless endpoint and returns its data"
   );
   assert(
-    upstreamCallCount === upstreamCountBefore,
-    "ServerlessRuntimeExecutor does not make network calls to upstream"
+    upstreamCallCount === upstreamCountBefore && serverlessCallCount === 1,
+    "ServerlessRuntimeExecutor calls the serverless endpoint, not the container endpoint"
   );
+  assert(
+    serverlessReceivedHeaders["authorization"] === "Bearer sls-secret" &&
+    serverlessReceivedHeaders["x-request-id"] === "req-sls-1",
+    "ServerlessRuntimeExecutor sends the bearer token and x-request-id"
+  );
+
+  // Test 1.3: Serverless executor without an endpoint fails with 502
+  let missingUrlStatus: number | undefined;
+  try {
+    await serverlessExecutor.execute({ query: "query GetProducts { products { id } }" });
+  } catch (err: any) {
+    missingUrlStatus = err?.statusCode;
+  }
+  assert(missingUrlStatus === 502, "ServerlessRuntimeExecutor rejects requests with no serverless endpoint (502)");
 
   // ── 3. Test RuntimeExecutorService & Registry Pattern ──────────────────────
   console.log("\n--- Phase 3: Testing RuntimeExecutorService & Registry ---");
@@ -341,13 +380,14 @@ async function runSprint22Tests() {
   const execSls = await runtimeExecutorService.execute({
     query: "query GetProducts { products { id name } }",
     operationName: "GetProducts",
+    serverlessUrl: SERVERLESS_URL,
     decision: {
       runtime: Runtime.SERVERLESS,
       reason: "CPU threshold exceeded (85%)",
     },
   });
   assert(
-    execSls.runtime === "Serverless" && execSls.message === "Mock execution",
+    (execSls.data as any)?.runtime === "Serverless",
     "RuntimeExecutorService delegates to Serverless executor when decision is SERVERLESS"
   );
 
@@ -360,8 +400,9 @@ async function runSprint22Tests() {
 
   const directSls = await runtimeExecutorService.forwardToServerless({
     query: "query GetProducts { products { id } }",
+    serverlessUrl: SERVERLESS_URL,
   });
-  assert(directSls.runtime === "Serverless", "forwardToServerless() helper works properly");
+  assert((directSls.data as any)?.runtime === "Serverless", "forwardToServerless() helper works properly");
 
   // ── 4. Test Future-Proofing / Extensibility (Custom Executors) ─────────────
   console.log("\n--- Phase 4: Future-Proofing & Pluggable Executors (K8s & CloudRun) ---");
@@ -410,6 +451,7 @@ async function runSprint22Tests() {
   const dummyService = await svcRepo.create({
     name: "Catalog Service",
     endpoint: "http://localhost:9876/graphql",
+    serverlessEndpoint: SERVERLESS_URL,
     environment: "production",
     applicationId: "app-catalog-1",
   });
@@ -481,12 +523,81 @@ async function runSprint22Tests() {
   assert(slsReqResponse.status === 200, "Gateway responds 200 for Serverless route");
   const slsBody: any = await slsReqResponse.json();
   assert(
-    slsBody.runtime === "Serverless" || slsBody.data?.runtime === "Serverless",
-    "Decision Engine high CPU (85% > 70%) routes to Serverless mock execution"
+    slsBody.data?.runtime === "Serverless",
+    "Decision Engine high CPU (85% > 70%) routes to the serverless endpoint"
   );
   assert(
-    slsBody.message === "Mock execution" || slsBody.data?.message === "Mock execution",
-    "Serverless response contains 'Mock execution' message"
+    slsBody.data?.message === "Serverless execution",
+    "Serverless response is returned verbatim from the serverless endpoint"
+  );
+
+  // Test 5.2b: High CPU but the service has no serverless endpoint -> falls back to Docker
+  const noSlsService = await svcRepo.create({
+    name: "Legacy Service",
+    endpoint: "http://localhost:9876/graphql",
+    serverlessEndpoint: null,
+    environment: "production",
+    applicationId: "app-catalog-1",
+  });
+  const noSlsOperation = await opRepo.create({
+    name: "GetLegacyProducts",
+    type: "QUERY",
+    estimatedCost: "LOW",
+    cacheable: true,
+    requiresDatabase: false,
+    priority: "LOW",
+    graphQLServiceId: noSlsService.id,
+  });
+  await polRepo.create({
+    operationId: noSlsOperation.id,
+    preferredRuntime: Runtime.DOCKER,
+    cpuThreshold: 70,
+    requestThreshold: 80,
+    enabled: true,
+  });
+  const fallbackResponse = await fetch("http://localhost:9875/gateway", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ query: "query GetLegacyProducts { products { id name } }" }),
+  });
+  const fallbackBody: any = await fallbackResponse.json();
+  assert(
+    fallbackResponse.status === 200 &&
+    fallbackBody.data?.products?.[0]?.name === "High-Performance Gateway Node",
+    "SERVERLESS decision without a serverless endpoint falls back to Docker"
+  );
+
+  // Test 5.2c: Request velocity above requestThreshold offloads to Serverless
+  mockMetrics.mockCpu = 20;
+  const burstOperation = await opRepo.create({
+    name: "GetBurstProducts",
+    type: "QUERY",
+    estimatedCost: "LOW",
+    cacheable: true,
+    requiresDatabase: false,
+    priority: "LOW",
+    graphQLServiceId: dummyService.id,
+  });
+  await polRepo.create({
+    operationId: burstOperation.id,
+    preferredRuntime: Runtime.DOCKER,
+    cpuThreshold: 70,
+    requestThreshold: 2, // at most 2 requests per minute on Docker
+    enabled: true,
+  });
+  const burstRuntimes: string[] = [];
+  for (let i = 0; i < 3; i++) {
+    const res = await fetch("http://localhost:9875/gateway", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: "query GetBurstProducts { products { id name } }" }),
+    });
+    const body: any = await res.json();
+    burstRuntimes.push(body.data?.runtime === "Serverless" ? "SERVERLESS" : "DOCKER");
+  }
+  assert(
+    burstRuntimes.join(",") === "DOCKER,DOCKER,SERVERLESS",
+    "Request velocity above requestThreshold (3 > 2 req/min) offloads to Serverless"
   );
 
   // Test 5.3: Gateway with custom registered executor (e.g. K8s preferred)
@@ -525,6 +636,7 @@ async function runSprint22Tests() {
 
   // Clean up test servers
   await new Promise((resolve) => mockUpstreamServer.close(resolve));
+  await new Promise((resolve) => mockServerlessServer.close(resolve));
   await new Promise((resolve) => gatewayServer.close(resolve));
 
   console.log("\n=======================================================");
