@@ -300,6 +300,8 @@ async function runSprint23Tests() {
   const dummyService = await svcRepo.create({
     name: "Observability Product Service",
     endpoint: "http://localhost:9776/graphql",
+    // The mock upstream also stands in for the serverless endpoint in Test 6.
+    serverlessEndpoint: "http://localhost:9776/graphql",
     environment: "production",
     applicationId: "app-obs-1",
   });

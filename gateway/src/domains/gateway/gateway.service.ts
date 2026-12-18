@@ -8,6 +8,7 @@ import type { ExecutionHistoryService } from "../execution-history/execution-his
 import type { CreateExecutionHistoryInput } from "../execution-history/execution-history.types.js";
 import type { GatewayForwardRequest, GatewayForwardResult } from "./gateway.types.js";
 import { logger } from "../../shared/logger/logger.js";
+import { Runtime } from "../routing-policy/routing-policy.types.js";
 
 export class GatewayService {
   constructor(
@@ -44,7 +45,22 @@ export class GatewayService {
       await this.requestResolverService.resolve(operationName);
 
     // ── Phase 5: Runtime Decision (CPU + Memory evaluation) ─────────────────
-    const decision = await this.decisionEngineService.makeRoutingDecision(operation.id);
+    let decision = await this.decisionEngineService.makeRoutingDecision(operation.id);
+
+    // Serverless offload needs a serverless endpoint on the service. Without one,
+    // keep serving the request on the container instead of failing it.
+    const serverlessUrl = graphqlService.serverlessEndpoint ?? undefined;
+    if (String(decision.runtime).toUpperCase() === Runtime.SERVERLESS && !serverlessUrl) {
+      logger.warn(
+        { requestId, operationName, serviceName: graphqlService.name },
+        "SERVERLESS chosen but the service has no serverlessEndpoint; falling back to Docker"
+      );
+      decision = {
+        ...decision,
+        runtime: Runtime.DOCKER,
+        reason: `${decision.reason}; no serverless endpoint configured, fell back to Docker`,
+      };
+    }
 
     const forwardUrl = graphqlService.endpoint;
 
@@ -71,6 +87,7 @@ export class GatewayService {
         operationName,
         requestId,
         targetUrl: forwardUrl,
+        serverlessUrl,
         decision,
         operationId: operation.id,
         metadata: {

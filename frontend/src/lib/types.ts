@@ -42,6 +42,7 @@ export interface GraphQLService {
   applicationId: string;
   name: string;
   endpoint: string;
+  serverlessEndpoint: string | null;
   environment: string;
   createdAt: string;
   updatedAt: string;
@@ -51,6 +52,7 @@ export interface CreateGraphQLServiceInput {
   applicationId: string;
   name: string;
   endpoint: string;
+  serverlessEndpoint?: string | null;
   environment: string;
 }
 
@@ -58,6 +60,7 @@ export interface UpdateGraphQLServiceInput {
   applicationId?: string;
   name?: string;
   endpoint?: string;
+  serverlessEndpoint?: string | null;
   environment?: string;
 }
 

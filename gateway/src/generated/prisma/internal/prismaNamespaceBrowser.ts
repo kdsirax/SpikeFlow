@@ -102,6 +102,7 @@ export const GraphQLServiceScalarFieldEnum = {
   id: 'id',
   name: 'name',
   endpoint: 'endpoint',
+  serverlessEndpoint: 'serverlessEndpoint',
   environment: 'environment',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',

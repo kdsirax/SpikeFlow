@@ -45,6 +45,7 @@ export default function ServicesPage() {
   const [createAppId, setCreateAppId] = useState("");
   const [createName, setCreateName] = useState("");
   const [createEndpoint, setCreateEndpoint] = useState("");
+  const [createServerlessEndpoint, setCreateServerlessEndpoint] = useState("");
   const [createEnv, setCreateEnv] = useState("development");
   const [isCreating, setIsCreating] = useState(false);
 
@@ -53,6 +54,7 @@ export default function ServicesPage() {
   const [editAppId, setEditAppId] = useState("");
   const [editName, setEditName] = useState("");
   const [editEndpoint, setEditEndpoint] = useState("");
+  const [editServerlessEndpoint, setEditServerlessEndpoint] = useState("");
   const [editEnv, setEditEnv] = useState("");
   const [isUpdating, setIsUpdating] = useState(false);
 
@@ -131,6 +133,7 @@ export default function ServicesPage() {
     }
     setCreateName("");
     setCreateEndpoint("http://product-service:5000/graphql");
+    setCreateServerlessEndpoint("");
     setCreateEnv("development");
     setIsCreateOpen(true);
   };
@@ -147,6 +150,7 @@ export default function ServicesPage() {
           applicationId: createAppId,
           name: createName.trim(),
           endpoint: createEndpoint.trim(),
+          serverlessEndpoint: createServerlessEndpoint.trim() || null,
           environment: createEnv.trim() || "development",
         },
       });
@@ -176,6 +180,7 @@ export default function ServicesPage() {
     setEditAppId(svc.applicationId);
     setEditName(svc.name);
     setEditEndpoint(svc.endpoint);
+    setEditServerlessEndpoint(svc.serverlessEndpoint ?? "");
     setEditEnv(svc.environment);
   };
 
@@ -192,6 +197,7 @@ export default function ServicesPage() {
           applicationId: editAppId,
           name: editName.trim(),
           endpoint: editEndpoint.trim(),
+          serverlessEndpoint: editServerlessEndpoint.trim() || null,
           environment: editEnv.trim(),
         },
       });
@@ -420,6 +426,15 @@ export default function ServicesPage() {
                                 <Globe className="w-3.5 h-3.5 text-cyan-400 flex-shrink-0" />
                                 <span className="truncate select-all">{svc.endpoint}</span>
                               </div>
+                              <div className="mt-1 text-[11px] text-slate-400 max-w-xs truncate">
+                                {svc.serverlessEndpoint ? (
+                                  <>
+                                    Serverless: <span className="select-all text-violet-300">{svc.serverlessEndpoint}</span>
+                                  </>
+                                ) : (
+                                  "No serverless endpoint (stays on Docker)"
+                                )}
+                              </div>
                             </td>
 
                             {/* Environment Badge */}
@@ -529,6 +544,22 @@ export default function ServicesPage() {
 
           <div>
             <label className="block text-xs font-mono font-medium text-slate-300 uppercase mb-1.5">
+              Serverless Endpoint URL (optional)
+            </label>
+            <input
+              type="url"
+              placeholder="e.g. https://abc123.lambda-url.us-east-1.on.aws/"
+              value={createServerlessEndpoint}
+              onChange={(e) => setCreateServerlessEndpoint(e.target.value)}
+              className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-xs text-slate-100 placeholder:text-slate-400 font-mono focus:outline-none focus:border-cyan-500"
+            />
+            <p className="mt-1 text-[11px] text-slate-400">
+              Used when the routing policy offloads to SERVERLESS. Leave empty to always run on Docker.
+            </p>
+          </div>
+
+          <div>
+            <label className="block text-xs font-mono font-medium text-slate-300 uppercase mb-1.5">
               Environment
             </label>
             <select
@@ -612,6 +643,22 @@ export default function ServicesPage() {
               onChange={(e) => setEditEndpoint(e.target.value)}
               className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-xs text-slate-100 font-mono focus:outline-none focus:border-cyan-500"
             />
+          </div>
+
+          <div>
+            <label className="block text-xs font-mono font-medium text-slate-300 uppercase mb-1.5">
+              Serverless Endpoint URL (optional)
+            </label>
+            <input
+              type="url"
+              placeholder="e.g. https://abc123.lambda-url.us-east-1.on.aws/"
+              value={editServerlessEndpoint}
+              onChange={(e) => setEditServerlessEndpoint(e.target.value)}
+              className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-xs text-slate-100 placeholder:text-slate-400 font-mono focus:outline-none focus:border-cyan-500"
+            />
+            <p className="mt-1 text-[11px] text-slate-400">
+              Clear it to stop offloading this service to serverless.
+            </p>
           </div>
 
           <div>

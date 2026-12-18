@@ -70,6 +70,7 @@ export const CREATE_GRAPHQL_SERVICE = `#graphql
       applicationId
       name
       endpoint
+      serverlessEndpoint
       environment
       createdAt
       updatedAt
@@ -84,6 +85,7 @@ export const UPDATE_GRAPHQL_SERVICE = `#graphql
       applicationId
       name
       endpoint
+      serverlessEndpoint
       environment
       createdAt
       updatedAt

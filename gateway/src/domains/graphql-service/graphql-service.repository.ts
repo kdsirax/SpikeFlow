@@ -26,6 +26,7 @@ export class PrismaGraphQLServiceRepository implements IGraphQLServiceRepository
       applicationId: item.applicationId,
       name: item.name,
       endpoint: item.endpoint,
+      serverlessEndpoint: item.serverlessEndpoint,
       environment: item.environment,
       createdAt: item.createdAt.toISOString(),
       updatedAt: item.updatedAt.toISOString(),
@@ -35,7 +36,13 @@ export class PrismaGraphQLServiceRepository implements IGraphQLServiceRepository
   async create(data: CreateGraphQLServiceInput): Promise<GraphQLService> {
     try {
       const created = await this.db.graphQLService.create({
-        data,
+        data: {
+          applicationId: data.applicationId,
+          name: data.name,
+          endpoint: data.endpoint,
+          serverlessEndpoint: data.serverlessEndpoint ?? null,
+          environment: data.environment,
+        },
       });
       return this.mapToDomain(created);
     } catch (error) {
@@ -51,6 +58,7 @@ export class PrismaGraphQLServiceRepository implements IGraphQLServiceRepository
           ...(data.applicationId !== undefined && { applicationId: data.applicationId }),
           ...(data.name !== undefined && { name: data.name }),
           ...(data.endpoint !== undefined && { endpoint: data.endpoint }),
+          ...(data.serverlessEndpoint !== undefined && { serverlessEndpoint: data.serverlessEndpoint }),
           ...(data.environment !== undefined && { environment: data.environment }),
         },
       });

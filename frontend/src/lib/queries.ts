@@ -90,6 +90,7 @@ export const GET_SERVICES_PAGE = `#graphql
       applicationId
       name
       endpoint
+      serverlessEndpoint
       environment
       createdAt
       updatedAt

@@ -232,6 +232,25 @@ return {
 
 ## 🔌 Pluggable Runtime Execution Engine
 
+### Serverless offloading
+
+Each GraphQL service can register an optional **`serverlessEndpoint`**: any HTTP URL that accepts a standard GraphQL POST, such as an AWS Lambda function URL, Google Cloud Run, or a Vercel/Netlify function. When the decision engine picks `SERVERLESS`, the gateway forwards the request there instead of to the container `endpoint`.
+
+- If a service has no `serverlessEndpoint`, a `SERVERLESS` decision falls back to Docker, and the execution history notes why.
+- `SERVERLESS_AUTH_TOKEN` (optional) is sent as `Authorization: Bearer <token>`.
+- `SERVERLESS_TIMEOUT_MS` (default `30000`) bounds slow cold starts. A timeout returns `504`.
+
+```graphql
+mutation {
+  updateGraphQLService(
+    id: "<service-id>"
+    input: { serverlessEndpoint: "https://abc123.lambda-url.us-east-1.on.aws/" }
+  ) { id serverlessEndpoint }
+}
+```
+
+### Executor contract
+
 Runtime execution is abstracted through the `RuntimeExecutor` contract:
 
 ```typescript
