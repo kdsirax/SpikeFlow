@@ -55,9 +55,14 @@ const applicationRepository = new PrismaApplicationRepository();
 const applicationService = new ApplicationService(applicationRepository, organizationRepository);
 
 const graphqlServiceRepository = new PrismaGraphQLServiceRepository();
-const graphqlServiceService = new GraphQLServiceService(graphqlServiceRepository, applicationRepository, cacheService);
-
 const operationRepository = new PrismaOperationRepository();
+const graphqlServiceService = new GraphQLServiceService(
+  graphqlServiceRepository,
+  applicationRepository,
+  cacheService,
+  operationRepository
+);
+
 const operationService = new OperationService(operationRepository, graphqlServiceRepository, cacheService);
 
 const routingPolicyRepository = new PrismaRoutingPolicyRepository();
