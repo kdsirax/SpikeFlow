@@ -62,11 +62,24 @@ export class PrismaOperationRepository implements IOperationRepository {
     }
   }
 
+  /**
+   * Deletes an operation together with the records it owns (its routing
+   * policy and its execution history), which would otherwise block the
+   * delete with a foreign key violation.
+   */
   async delete(id: string): Promise<boolean> {
+    const run = async (tx: DatabaseClient) => {
+      await tx.routingPolicy.deleteMany({ where: { operationId: id } });
+      await tx.executionHistory.deleteMany({ where: { operationId: id } });
+      await tx.operation.delete({ where: { id } });
+    };
+
     try {
-      await this.db.operation.delete({
-        where: { id },
-      });
+      if ("$transaction" in this.db) {
+        await this.db.$transaction(async (tx) => run(tx));
+      } else {
+        await run(this.db);
+      }
       return true;
     } catch (error) {
       handlePrismaError(error);
