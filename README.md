@@ -295,7 +295,11 @@ To build and start all 6 services with a single command:
 git clone https://github.com/kdsirax/SpikeFlow.git
 cd SpikeFlow
 
-# 2. Build and launch containers
+# 2. Configure a strong, unique database password
+cp .env.example .env
+# Set POSTGRES_PASSWORD in .env (generate one with: openssl rand -hex 32)
+
+# 3. Build and launch containers
 docker compose up --build
 ```
 
@@ -310,15 +314,23 @@ docker compose up --build
 
 ### Local Development Setup
 
-#### 1. Start Infrastructure Dependencies
+The committed credential in older revisions is compromised; rotate it anywhere it was used. Compose requires a password from `.env` and binds PostgreSQL and Redis to localhost only.
+
+#### 1. Configure the Database Password
+```bash
+cp .env.example .env
+# Set POSTGRES_PASSWORD in .env (generate one with: openssl rand -hex 32)
+```
+
+#### 2. Start Infrastructure Dependencies
 ```bash
 docker compose up -d postgres redis
 ```
 
-#### 2. Configure Environment Files
+#### 3. Configure Environment Files
 In `gateway/.env.local`:
 ```ini
-DATABASE_URL="postgresql://postgres:khushal3526@localhost:5432/spikeflow?schema=public"
+DATABASE_URL="postgresql://postgres:<POSTGRES_PASSWORD>@localhost:5432/spikeflow?schema=public"
 REDIS_URL="redis://localhost:6379"
 PORT=4000
 ```
@@ -334,7 +346,7 @@ DATABASE_URL="postgresql://postgres:khushal3526@localhost:5432/spikeflow?schema=
 PORT=5000
 ```
 
-#### 3. Run Database Migrations & Seeds
+#### 4. Run Database Migrations & Seeds
 ```bash
 cd gateway
 npx prisma db push
@@ -344,7 +356,7 @@ npx prisma db push
 npm run seed
 ```
 
-#### 4. Start Development Servers
+#### 5. Start Development Servers
 In Terminal 1 (Gateway):
 ```bash
 cd gateway

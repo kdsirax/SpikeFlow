@@ -4,6 +4,8 @@
 
 SpikeFlow is packaged as a multi-container Docker Compose architecture comprising six dedicated service nodes:
 
+Set a strong, unique `POSTGRES_PASSWORD` in an untracked `.env` file before starting Compose (`cp .env.example .env`, then generate a value with `openssl rand -hex 32`). Compose fails if the password is missing. Credentials committed in older revisions should be treated as compromised and rotated anywhere they were used. PostgreSQL and Redis ports are bound to localhost for local development; production deployments should keep them on a private network.
+
 ```
                                   INTERNET / INGRESS
                                           │
@@ -44,10 +46,10 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-khushal3526}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: ${POSTGRES_DB:-spikeflow}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
@@ -56,7 +58,7 @@ services:
     container_name: spikeflow-redis
     restart: unless-stopped
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - redis_data:/data
 
@@ -70,7 +72,7 @@ services:
       - postgres
       - redis
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-khushal3526}@postgres:5432/${POSTGRES_DB:-spikeflow}?schema=public
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-spikeflow}?schema=public
       REDIS_URL: redis://redis:6379
       PORT: 4000
     ports:
