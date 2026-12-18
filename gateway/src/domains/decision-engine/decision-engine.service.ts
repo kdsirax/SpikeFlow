@@ -39,37 +39,44 @@ export class DecisionEngineService {
       "Evaluating routing policy against real metrics"
     );
 
+    const cpuUsage = metrics.cpuUsage;
+    const memoryPercent = metrics.memoryUsage.usagePercent;
+    const decide = (runtime: Runtime, reason: string): RoutingDecision => ({
+      runtime,
+      reason,
+      cpuUsage,
+      memoryPercent,
+    });
+
     let decision: RoutingDecision;
 
     if (!policy.enabled) {
-      decision = {
-        runtime: policy.preferredRuntime || Runtime.DOCKER,
-        reason: "Routing policy is disabled; defaulting to preferred runtime",
-        cpuUsage: metrics.cpuUsage,
-        memoryPercent: metrics.memoryUsage.usagePercent,
-      };
-    } else if (metrics.cpuUsage > policy.cpuThreshold) {
-      decision = {
-        runtime: Runtime.SERVERLESS,
-        reason: `CPU usage (${metrics.cpuUsage}%) exceeded policy threshold (${policy.cpuThreshold}%)`,
-        cpuUsage: metrics.cpuUsage,
-        memoryPercent: metrics.memoryUsage.usagePercent,
-      };
-    } else if (metrics.memoryUsage.usagePercent > policy.requestThreshold) {
+      decision = decide(
+        policy.preferredRuntime || Runtime.DOCKER,
+        "Routing policy is disabled; defaulting to preferred runtime"
+      );
+    } else if (operation.type === "MUTATION" && operation.requiresDatabase) {
+      // Transactional writes stay on the container that holds the DB connection pool.
+      decision = decide(
+        Runtime.DOCKER,
+        "Database mutation pinned to Docker to keep its transactional connection pool"
+      );
+    } else if (cpuUsage > policy.cpuThreshold) {
+      decision = decide(
+        Runtime.SERVERLESS,
+        `CPU usage (${cpuUsage}%) exceeded policy threshold (${policy.cpuThreshold}%)`
+      );
+    } else if (memoryPercent > policy.requestThreshold) {
       // requestThreshold is reused as a memory% threshold until schema is extended
-      decision = {
-        runtime: Runtime.SERVERLESS,
-        reason: `Memory usage (${metrics.memoryUsage.usagePercent}%) exceeded policy threshold (${policy.requestThreshold}%)`,
-        cpuUsage: metrics.cpuUsage,
-        memoryPercent: metrics.memoryUsage.usagePercent,
-      };
+      decision = decide(
+        Runtime.SERVERLESS,
+        `Memory usage (${memoryPercent}%) exceeded policy threshold (${policy.requestThreshold}%)`
+      );
     } else {
-      decision = {
-        runtime: Runtime.DOCKER,
-        reason: `Metrics within thresholds — CPU ${metrics.cpuUsage}%, Memory ${metrics.memoryUsage.usagePercent}%`,
-        cpuUsage: metrics.cpuUsage,
-        memoryPercent: metrics.memoryUsage.usagePercent,
-      };
+      decision = decide(
+        policy.preferredRuntime,
+        `Metrics within thresholds — CPU ${cpuUsage}%, Memory ${memoryPercent}%; using preferred runtime`
+      );
     }
 
     logger.info({ operationId, runtime: decision.runtime, reason: decision.reason }, "Decision made");
