@@ -282,13 +282,13 @@ export default function RoutingPoliciesPage() {
               <div className="flex items-center gap-3 w-full sm:w-auto flex-wrap">
                 {/* Search */}
                 <div className="relative w-full sm:w-72">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     placeholder="Search policies..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full bg-slate-900/80 border border-slate-800 rounded-lg pl-9 pr-4 py-2 text-xs text-slate-200 placeholder:text-slate-400 font-mono focus:outline-none focus:border-cyan-500/50"
+                    className="w-full bg-white border border-slate-200 rounded-lg pl-9 pr-4 py-2 text-xs text-slate-800 placeholder:text-slate-400 font-sans focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
                   />
                 </div>
 
@@ -296,7 +296,7 @@ export default function RoutingPoliciesPage() {
                 <select
                   value={runtimeFilter}
                   onChange={(e) => setRuntimeFilter(e.target.value)}
-                  className="bg-slate-900/80 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-300 font-mono focus:outline-none"
+                  className="bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 font-sans focus:outline-none focus:border-blue-500"
                 >
                   <option value="ALL">All Preferred Runtimes</option>
                   <option value="DOCKER">Docker</option>
@@ -308,7 +308,7 @@ export default function RoutingPoliciesPage() {
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="bg-slate-900/80 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-300 font-mono focus:outline-none"
+                  className="bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 font-sans focus:outline-none focus:border-blue-500"
                 >
                   <option value="ALL">All Statuses</option>
                   <option value="ACTIVE">Active Policies</option>
@@ -320,7 +320,7 @@ export default function RoutingPoliciesPage() {
               <button
                 onClick={openCreateModal}
                 disabled={operations.length === 0}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold shadow-lg shadow-cyan-600/20 transition-all duration-150 active:scale-95 disabled:opacity-50"
+                className="w-full sm:w-auto whitespace-nowrap inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition-all duration-150 active:scale-95 disabled:opacity-50"
                 title={
                   operations.length === 0
                     ? "Please register an operation first"
@@ -334,13 +334,13 @@ export default function RoutingPoliciesPage() {
 
             {/* Operations Warning if None Exist */}
             {operations.length === 0 && !isLoading && (
-              <div className="p-4 rounded-xl bg-amber-950/30 border border-amber-800/40 text-amber-300 text-xs flex items-center justify-between">
+              <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-xs flex items-center justify-between">
                 <span>
                   No operations found. You must register GraphQL operations before defining routing policies.
                 </span>
                 <Link
                   href="/operations"
-                  className="font-bold underline text-amber-200 hover:text-white"
+                  className="font-bold underline text-amber-800 hover:text-amber-900"
                 >
                   Register Operation →
                 </Link>
@@ -348,14 +348,14 @@ export default function RoutingPoliciesPage() {
             )}
 
             {/* Policies Table */}
-            <div className="rounded-xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-sm overflow-hidden">
-              <div className="p-5 border-b border-slate-800/80 flex items-center justify-between">
+            <div className="rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+              <div className="p-5 border-b border-slate-200 flex items-center justify-between">
                 <div>
-                  <h2 className="text-sm font-semibold font-mono text-slate-200 uppercase tracking-wider flex items-center gap-2">
-                    <Route className="w-4 h-4 text-cyan-400" />
+                  <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                    <Route className="w-4 h-4 text-blue-600" />
                     <span>Configured Policies ({policies.length})</span>
                   </h2>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-500">
                     Active routing policies evaluated in real-time by the Decision Engine
                   </p>
                 </div>
@@ -364,15 +364,15 @@ export default function RoutingPoliciesPage() {
               {isLoading ? (
                 <TableSkeleton rows={4} cols={6} />
               ) : filteredPolicies.length === 0 ? (
-                <div className="p-12 text-center text-slate-400 text-xs font-mono space-y-3">
-                  <p className="text-slate-300 font-medium">No routing policies configured</p>
-                  <p className="text-slate-400">
+                <div className="p-12 text-center text-slate-500 text-xs font-mono space-y-3">
+                  <p className="text-slate-700 font-medium">No routing policies configured</p>
+                  <p className="text-slate-500">
                     Configure a policy to enable automated runtime failover when CPU exceeds thresholds.
                   </p>
                   {operations.length > 0 && (
                     <button
                       onClick={openCreateModal}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-600/80 hover:bg-cyan-500 text-white text-xs font-semibold transition-colors mt-2"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors mt-2"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Configure Policy</span>
@@ -381,8 +381,8 @@ export default function RoutingPoliciesPage() {
                 </div>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs font-mono">
-                    <thead className="bg-slate-950/60 text-slate-400 uppercase tracking-wider text-[11px] border-b border-slate-800">
+                  <table className="w-full text-left text-[13px]">
+                    <thead className="bg-slate-50 text-slate-500 uppercase tracking-wide text-[11px] whitespace-nowrap border-b border-slate-200">
                       <tr>
                         <th className="px-6 py-3.5 font-semibold">Target Operation</th>
                         <th className="px-6 py-3.5 font-semibold">Preferred Runtime</th>
@@ -393,21 +393,21 @@ export default function RoutingPoliciesPage() {
                         <th className="px-6 py-3.5 font-semibold text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-800/60">
+                    <tbody className="divide-y divide-slate-100">
                       {filteredPolicies.map((pol) => {
                         const opName = opMap.get(pol.operationId) || "Unknown Operation";
 
                         return (
                           <tr
                             key={pol.id}
-                            className="hover:bg-slate-800/30 transition-colors"
+                            className="hover:bg-slate-50 transition-colors"
                           >
                             {/* Operation */}
                             <td className="px-6 py-4">
-                              <div className="font-sans font-bold text-slate-100 text-sm">
+                              <div className="font-sans font-bold text-slate-900 text-sm">
                                 {opName}
                               </div>
-                              <div className="text-[11px] text-slate-400 font-mono">
+                              <div className="text-[11px] text-slate-500 font-mono">
                                 ID: {pol.operationId.slice(0, 8)}
                               </div>
                             </td>
@@ -415,17 +415,17 @@ export default function RoutingPoliciesPage() {
                             {/* Preferred Runtime */}
                             <td className="px-6 py-4">
                               {pol.preferredRuntime === "DOCKER" ? (
-                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-cyan-950/60 border border-cyan-800/50 text-cyan-400 font-mono text-xs">
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-blue-50 border border-blue-200 text-blue-600 font-mono text-xs">
                                   <Server className="w-3.5 h-3.5" />
                                   Docker
                                 </span>
                               ) : pol.preferredRuntime === "KUBERNETES" ? (
-                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-indigo-950/60 border border-indigo-800/50 text-indigo-400 font-mono text-xs">
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-indigo-50 border border-indigo-200 text-indigo-600 font-mono text-xs">
                                   <Boxes className="w-3.5 h-3.5" />
                                   Kubernetes
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-amber-950/60 border border-amber-800/50 text-amber-400 font-mono text-xs">
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-amber-50 border border-amber-200 text-amber-600 font-mono text-xs">
                                   <Zap className="w-3.5 h-3.5" />
                                   Serverless
                                 </span>
@@ -434,16 +434,16 @@ export default function RoutingPoliciesPage() {
 
                             {/* CPU Threshold */}
                             <td className="px-6 py-4">
-                              <div className="flex items-center gap-1.5 text-slate-200">
-                                <Cpu className="w-3.5 h-3.5 text-indigo-400" />
-                                <strong className="text-cyan-400 text-sm font-bold">{pol.cpuThreshold}%</strong>
+                              <div className="flex items-center gap-1.5 text-slate-800">
+                                <Cpu className="w-3.5 h-3.5 text-indigo-600" />
+                                <strong className="text-blue-600 text-sm font-bold">{pol.cpuThreshold}%</strong>
                               </div>
                             </td>
 
                             {/* Request Threshold */}
-                            <td className="px-6 py-4 text-slate-300">
+                            <td className="px-6 py-4 text-slate-700">
                               <div className="flex items-center gap-1.5">
-                                <Activity className="w-3.5 h-3.5 text-slate-400" />
+                                <Activity className="w-3.5 h-3.5 text-slate-500" />
                                 <span>{pol.requestThreshold} req/min</span>
                               </div>
                             </td>
@@ -451,12 +451,12 @@ export default function RoutingPoliciesPage() {
                             {/* Status */}
                             <td className="px-6 py-4">
                               {pol.enabled ? (
-                                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-950/60 text-emerald-400 border border-emerald-800/50">
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-600 border border-emerald-200">
                                   <CheckCircle2 className="w-3 h-3" />
                                   Active
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-800 text-slate-400 border border-slate-700">
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-500 border border-slate-200">
                                   <XCircle className="w-3 h-3" />
                                   Disabled
                                 </span>
@@ -464,7 +464,7 @@ export default function RoutingPoliciesPage() {
                             </td>
 
                             {/* Created At */}
-                            <td className="px-6 py-4 text-slate-400">
+                            <td className="px-6 py-4 text-slate-500">
                               {formatDate(pol.createdAt)}
                             </td>
 
@@ -473,14 +473,14 @@ export default function RoutingPoliciesPage() {
                               <div className="flex items-center justify-end gap-2">
                                 <button
                                   onClick={() => openEditModal(pol)}
-                                  className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-slate-100 transition-colors"
+                                  className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 transition-colors"
                                   title="Edit routing policy"
                                 >
                                   <Edit2 className="w-3.5 h-3.5" />
                                 </button>
                                 <button
                                   onClick={() => setDeletingPolicy(pol)}
-                                  className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-slate-400 hover:text-rose-300 transition-colors"
+                                  className="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-700 transition-colors"
                                   title="Delete routing policy"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
@@ -508,14 +508,14 @@ export default function RoutingPoliciesPage() {
       >
         <form onSubmit={handleCreate} className="space-y-4">
           <div>
-            <label className="block text-xs font-mono font-medium text-slate-300 uppercase mb-1.5">
+            <label className="block text-xs font-mono font-medium text-slate-700 uppercase mb-1.5">
               Target Operation *
             </label>
             <select
               required
               value={createOpId}
               onChange={(e) => setCreateOpId(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-xs text-slate-100 font-mono focus:outline-none focus:border-cyan-500"
+              className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-xs text-slate-900 font-mono focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
             >
               {operations.map((op) => (
                 <option key={op.id} value={op.id}>
@@ -526,13 +526,13 @@ export default function RoutingPoliciesPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-mono font-medium text-slate-300 uppercase mb-1.5">
+            <label className="block text-xs font-mono font-medium text-slate-700 uppercase mb-1.5">
               Preferred Runtime *
             </label>
             <select
               value={createRuntime}
               onChange={(e) => setCreateRuntime(e.target.value as Runtime)}
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-xs text-slate-100 font-mono focus:outline-none focus:border-cyan-500"
+              className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-xs text-slate-900 font-mono focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
             >
               <option value="DOCKER">DOCKER (Standard Compute Forwarding)</option>
               <option value="SERVERLESS">SERVERLESS (Auto-scaling Cloud Function / Lambda)</option>
@@ -542,7 +542,7 @@ export default function RoutingPoliciesPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-mono font-medium text-slate-300 uppercase mb-1.5">
+              <label className="block text-xs font-mono font-medium text-slate-700 uppercase mb-1.5">
                 CPU Threshold (%) *
               </label>
               <input
@@ -552,15 +552,15 @@ export default function RoutingPoliciesPage() {
                 required
                 value={createCpuThreshold}
                 onChange={(e) => setCreateCpuThreshold(Number(e.target.value))}
-                className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-xs text-slate-100 font-mono focus:outline-none focus:border-cyan-500"
+                className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-xs text-slate-900 font-mono focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
               />
-              <p className="text-[11px] text-slate-400 font-mono mt-1">
+              <p className="text-[11px] text-slate-500 font-mono mt-1">
                 Failover occurs when host CPU exceeds this value
               </p>
             </div>
 
             <div>
-              <label className="block text-xs font-mono font-medium text-slate-300 uppercase mb-1.5">
+              <label className="block text-xs font-mono font-medium text-slate-700 uppercase mb-1.5">
                 Request Threshold (req/min) *
               </label>
               <input
@@ -569,35 +569,35 @@ export default function RoutingPoliciesPage() {
                 required
                 value={createReqThreshold}
                 onChange={(e) => setCreateReqThreshold(Number(e.target.value))}
-                className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-xs text-slate-100 font-mono focus:outline-none focus:border-cyan-500"
+                className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-xs text-slate-900 font-mono focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
               />
             </div>
           </div>
 
           <div className="pt-2">
-            <label className="flex items-center gap-2.5 p-3 rounded-lg bg-slate-950/80 border border-slate-800 cursor-pointer">
+            <label className="flex items-center gap-2.5 p-3 rounded-lg bg-white border border-slate-200 cursor-pointer">
               <input
                 type="checkbox"
                 checked={createEnabled}
                 onChange={(e) => setCreateEnabled(e.target.checked)}
-                className="rounded bg-slate-900 border-slate-700 text-cyan-500 focus:ring-0"
+                className="rounded bg-white border-slate-200 text-blue-600 focus:ring-0"
               />
-              <span className="text-xs font-mono text-slate-200">Enable this policy immediately</span>
+              <span className="text-xs font-mono text-slate-800">Enable this policy immediately</span>
             </label>
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
             <button
               type="button"
               onClick={() => setIsCreateOpen(false)}
-              className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-750 text-slate-300 text-xs font-medium transition-colors"
+              className="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isCreating}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold shadow-lg shadow-cyan-600/20 transition-all duration-150 active:scale-95 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition-all duration-150 active:scale-95 disabled:opacity-50"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>{isCreating ? "Saving..." : "Create Policy"}</span>
@@ -615,14 +615,14 @@ export default function RoutingPoliciesPage() {
       >
         <form onSubmit={handleEdit} className="space-y-4">
           <div>
-            <label className="block text-xs font-mono font-medium text-slate-300 uppercase mb-1.5">
+            <label className="block text-xs font-mono font-medium text-slate-700 uppercase mb-1.5">
               Target Operation *
             </label>
             <select
               required
               value={editOpId}
               onChange={(e) => setEditOpId(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-xs text-slate-100 font-mono focus:outline-none focus:border-cyan-500"
+              className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-xs text-slate-900 font-mono focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
             >
               {operations.map((op) => (
                 <option key={op.id} value={op.id}>
@@ -633,13 +633,13 @@ export default function RoutingPoliciesPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-mono font-medium text-slate-300 uppercase mb-1.5">
+            <label className="block text-xs font-mono font-medium text-slate-700 uppercase mb-1.5">
               Preferred Runtime *
             </label>
             <select
               value={editRuntime}
               onChange={(e) => setEditRuntime(e.target.value as Runtime)}
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-xs text-slate-100 font-mono focus:outline-none focus:border-cyan-500"
+              className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-xs text-slate-900 font-mono focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
             >
               <option value="DOCKER">DOCKER (Standard Compute Forwarding)</option>
               <option value="SERVERLESS">SERVERLESS (Auto-scaling Cloud Function / Lambda)</option>
@@ -649,7 +649,7 @@ export default function RoutingPoliciesPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-mono font-medium text-slate-300 uppercase mb-1.5">
+              <label className="block text-xs font-mono font-medium text-slate-700 uppercase mb-1.5">
                 CPU Threshold (%) *
               </label>
               <input
@@ -659,12 +659,12 @@ export default function RoutingPoliciesPage() {
                 required
                 value={editCpuThreshold}
                 onChange={(e) => setEditCpuThreshold(Number(e.target.value))}
-                className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-xs text-slate-100 font-mono focus:outline-none focus:border-cyan-500"
+                className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-xs text-slate-900 font-mono focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-mono font-medium text-slate-300 uppercase mb-1.5">
+              <label className="block text-xs font-mono font-medium text-slate-700 uppercase mb-1.5">
                 Request Threshold (req/min) *
               </label>
               <input
@@ -673,35 +673,35 @@ export default function RoutingPoliciesPage() {
                 required
                 value={editReqThreshold}
                 onChange={(e) => setEditReqThreshold(Number(e.target.value))}
-                className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-xs text-slate-100 font-mono focus:outline-none focus:border-cyan-500"
+                className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-xs text-slate-900 font-mono focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
               />
             </div>
           </div>
 
           <div className="pt-2">
-            <label className="flex items-center gap-2.5 p-3 rounded-lg bg-slate-950/80 border border-slate-800 cursor-pointer">
+            <label className="flex items-center gap-2.5 p-3 rounded-lg bg-white border border-slate-200 cursor-pointer">
               <input
                 type="checkbox"
                 checked={editEnabled}
                 onChange={(e) => setEditEnabled(e.target.checked)}
-                className="rounded bg-slate-900 border-slate-700 text-cyan-500 focus:ring-0"
+                className="rounded bg-white border-slate-200 text-blue-600 focus:ring-0"
               />
-              <span className="text-xs font-mono text-slate-200">Policy Enabled</span>
+              <span className="text-xs font-mono text-slate-800">Policy Enabled</span>
             </label>
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
             <button
               type="button"
               onClick={() => setEditingPolicy(null)}
-              className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-750 text-slate-300 text-xs font-medium transition-colors"
+              className="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isUpdating}
-              className="px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold shadow-lg shadow-cyan-600/20 transition-all duration-150 active:scale-95 disabled:opacity-50"
+              className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition-all duration-150 active:scale-95 disabled:opacity-50"
             >
               {isUpdating ? "Saving..." : "Save Changes"}
             </button>

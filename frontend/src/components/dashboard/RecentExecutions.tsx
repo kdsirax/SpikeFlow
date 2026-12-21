@@ -32,25 +32,25 @@ export function RecentExecutions({
     switch (normalized.toLowerCase()) {
       case "docker":
         return (
-          <span className="px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-cyan-950/60 text-cyan-400 border border-cyan-800/50">
+          <span className="px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-blue-50 text-blue-600 border border-blue-200">
             Docker
           </span>
         );
       case "serverless":
         return (
-          <span className="px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-amber-950/60 text-amber-400 border border-amber-800/50">
+          <span className="px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-amber-50 text-amber-600 border border-amber-200">
             Serverless
           </span>
         );
       case "kubernetes":
         return (
-          <span className="px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-indigo-950/60 text-indigo-400 border border-indigo-800/50">
+          <span className="px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-indigo-50 text-indigo-600 border border-indigo-200">
             Kubernetes
           </span>
         );
       default:
         return (
-          <span className="px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-slate-800 text-slate-300 border border-slate-700">
+          <span className="px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-slate-100 text-slate-700 border border-slate-200">
             {normalized}
           </span>
         );
@@ -59,21 +59,21 @@ export function RecentExecutions({
 
   return (
     <>
-      <div className="rounded-xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-sm overflow-hidden">
+      <div className="rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
         {/* Card Header */}
-        <div className="p-5 border-b border-slate-800/80 flex items-center justify-between">
+        <div className="p-5 border-b border-slate-200 flex items-center justify-between">
           <div>
-            <h2 className="text-sm font-semibold font-mono text-slate-200 uppercase tracking-wider">
+            <h2 className="text-sm font-semibold text-slate-900">
               Recent Executions
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-500">
               Live log of GraphQL requests routed through SpikeFlow
             </p>
           </div>
           {viewAllLink && executions.length > 0 && (
             <Link
               href="/dashboard/executions"
-              className="text-xs font-mono text-cyan-400 hover:text-cyan-300 flex items-center gap-1 transition-colors"
+              className="text-xs font-mono text-blue-600 hover:text-blue-700 flex items-center gap-1 transition-colors"
             >
               <span>View All</span>
               <ChevronRight className="w-3.5 h-3.5" />
@@ -85,17 +85,17 @@ export function RecentExecutions({
         {isLoading ? (
           <div className="p-6 space-y-3">
             {[...Array(5)].map((_, i) => (
-              <div key={i} className="h-10 bg-slate-800/60 rounded animate-pulse w-full"></div>
+              <div key={i} className="h-10 bg-slate-100 rounded animate-pulse w-full"></div>
             ))}
           </div>
         ) : executions.length === 0 ? (
-          <div className="p-12 text-center text-slate-400 text-xs font-mono">
+          <div className="p-12 text-center text-slate-500 text-xs font-mono">
             No executions recorded yet.
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs font-mono">
-              <thead className="bg-slate-950/60 text-slate-400 uppercase tracking-wider text-[11px] border-b border-slate-800">
+            <table className="w-full text-left text-[13px]">
+              <thead className="bg-slate-50 text-slate-500 uppercase tracking-wide text-[11px] whitespace-nowrap border-b border-slate-200">
                 <tr>
                   <th className="px-6 py-3.5 font-semibold">Operation</th>
                   <th className="px-6 py-3.5 font-semibold">Runtime</th>
@@ -105,7 +105,7 @@ export function RecentExecutions({
                   <th className="px-6 py-3.5 font-semibold text-right">Time</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60">
+              <tbody className="divide-y divide-slate-100">
                 {executions.map((exec) => {
                   const opName = opMap.get(exec.operationId) || exec.operationId.slice(0, 8);
                   const isSuccess = exec.status === "SUCCESS";
@@ -114,13 +114,13 @@ export function RecentExecutions({
                     <tr
                       key={exec.id}
                       onClick={() => setSelectedExecution(exec)}
-                      className="hover:bg-slate-800/40 cursor-pointer transition-colors group"
+                      className="hover:bg-slate-50 cursor-pointer transition-colors group"
                     >
                       {/* Operation Name */}
-                      <td className="px-6 py-3.5 font-sans font-medium text-slate-200 group-hover:text-cyan-400 transition-colors">
+                      <td className="px-6 py-3.5 font-sans font-medium text-slate-800 group-hover:text-blue-700 transition-colors">
                         <div className="flex items-center gap-2">
                           <span>{opName}</span>
-                          <span className="text-[10px] text-slate-400 font-mono">
+                          <span className="text-[10px] text-slate-500 font-mono">
                             ({exec.operationId.slice(0, 6)})
                           </span>
                         </div>
@@ -134,18 +134,18 @@ export function RecentExecutions({
                       {/* Cache Status */}
                       <td className="px-6 py-3.5">
                         {exec.cacheHit ? (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-950/80 text-emerald-400 border border-emerald-800/50">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-200">
                             HIT
                           </span>
                         ) : (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-400 border border-slate-700">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-500 border border-slate-200">
                             MISS
                           </span>
                         )}
                       </td>
 
                       {/* Latency */}
-                      <td className="px-6 py-3.5 text-slate-300 font-semibold">
+                      <td className="px-6 py-3.5 text-slate-700 font-semibold">
                         {exec.responseTime} ms
                       </td>
 
@@ -154,8 +154,8 @@ export function RecentExecutions({
                         <span
                           className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${
                             isSuccess
-                              ? "bg-emerald-950/60 text-emerald-400 border-emerald-800/50"
-                              : "bg-rose-950/60 text-rose-400 border-rose-800/50"
+                              ? "bg-emerald-50 text-emerald-600 border-emerald-200"
+                              : "bg-rose-50 text-rose-600 border-rose-200"
                           }`}
                         >
                           <span>●</span>
@@ -164,7 +164,7 @@ export function RecentExecutions({
                       </td>
 
                       {/* Time */}
-                      <td className="px-6 py-3.5 text-right text-slate-400">
+                      <td className="px-6 py-3.5 text-right text-slate-500">
                         {formatRelativeTime(exec.createdAt)}
                       </td>
                     </tr>

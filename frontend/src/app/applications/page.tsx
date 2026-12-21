@@ -265,13 +265,13 @@ export default function ApplicationsPage() {
               <div className="flex items-center gap-3 w-full sm:w-auto flex-wrap">
                 {/* Search */}
                 <div className="relative w-full sm:w-72">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     placeholder="Search applications..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full bg-slate-900/80 border border-slate-800 rounded-lg pl-9 pr-4 py-2 text-xs text-slate-200 placeholder:text-slate-400 font-mono focus:outline-none focus:border-cyan-500/50"
+                    className="w-full bg-white border border-slate-200 rounded-lg pl-9 pr-4 py-2 text-xs text-slate-800 placeholder:text-slate-400 font-sans focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
                   />
                 </div>
 
@@ -279,7 +279,7 @@ export default function ApplicationsPage() {
                 <select
                   value={selectedOrgFilter}
                   onChange={(e) => setSelectedOrgFilter(e.target.value)}
-                  className="bg-slate-900/80 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-300 font-mono focus:outline-none"
+                  className="bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-700 font-sans focus:outline-none focus:border-blue-500"
                 >
                   <option value="ALL">All Organizations</option>
                   {organizations.map((org) => (
@@ -294,7 +294,7 @@ export default function ApplicationsPage() {
               <button
                 onClick={openCreateModal}
                 disabled={organizations.length === 0}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold shadow-lg shadow-cyan-600/20 transition-all duration-150 active:scale-95 disabled:opacity-50"
+                className="w-full sm:w-auto whitespace-nowrap inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition-all duration-150 active:scale-95 disabled:opacity-50"
                 title={
                   organizations.length === 0
                     ? "Please create an organization first"
@@ -308,13 +308,13 @@ export default function ApplicationsPage() {
 
             {/* Organizations Warning if None Exist */}
             {organizations.length === 0 && !isLoading && (
-              <div className="p-4 rounded-xl bg-amber-950/30 border border-amber-800/40 text-amber-300 text-xs flex items-center justify-between">
+              <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-xs flex items-center justify-between">
                 <span>
                   No organizations found. You must create an organization before adding applications.
                 </span>
                 <Link
                   href="/organizations"
-                  className="font-bold underline text-amber-200 hover:text-white"
+                  className="font-bold underline text-amber-800 hover:text-amber-900"
                 >
                   Create Organization →
                 </Link>
@@ -322,14 +322,14 @@ export default function ApplicationsPage() {
             )}
 
             {/* Applications Table */}
-            <div className="rounded-xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-sm overflow-hidden">
-              <div className="p-5 border-b border-slate-800/80 flex items-center justify-between">
+            <div className="rounded-xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+              <div className="p-5 border-b border-slate-200 flex items-center justify-between">
                 <div>
-                  <h2 className="text-sm font-semibold font-mono text-slate-200 uppercase tracking-wider flex items-center gap-2">
-                    <Boxes className="w-4 h-4 text-cyan-400" />
+                  <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                    <Boxes className="w-4 h-4 text-blue-600" />
                     <span>Registered Applications ({applications.length})</span>
                   </h2>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-500">
                     Application workloads mapped to parent organizations
                   </p>
                 </div>
@@ -338,15 +338,15 @@ export default function ApplicationsPage() {
               {isLoading ? (
                 <TableSkeleton rows={4} cols={5} />
               ) : filteredApps.length === 0 ? (
-                <div className="p-12 text-center text-slate-400 text-xs font-mono space-y-3">
-                  <p className="text-slate-300 font-medium">No applications found</p>
-                  <p className="text-slate-400">
+                <div className="p-12 text-center text-slate-500 text-xs font-mono space-y-3">
+                  <p className="text-slate-700 font-medium">No applications found</p>
+                  <p className="text-slate-500">
                     Create an application linked to your organization to begin onboarding GraphQL services.
                   </p>
                   {organizations.length > 0 && (
                     <button
                       onClick={openCreateModal}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-600/80 hover:bg-cyan-500 text-white text-xs font-semibold transition-colors mt-2"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors mt-2"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Create Application</span>
@@ -355,8 +355,8 @@ export default function ApplicationsPage() {
                 </div>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs font-mono">
-                    <thead className="bg-slate-950/60 text-slate-400 uppercase tracking-wider text-[11px] border-b border-slate-800">
+                  <table className="w-full text-left text-[13px]">
+                    <thead className="bg-slate-50 text-slate-500 uppercase tracking-wide text-[11px] whitespace-nowrap border-b border-slate-200">
                       <tr>
                         <th className="px-6 py-3.5 font-semibold">Application</th>
                         <th className="px-6 py-3.5 font-semibold">Organization</th>
@@ -366,7 +366,7 @@ export default function ApplicationsPage() {
                         <th className="px-6 py-3.5 font-semibold text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-800/60">
+                    <tbody className="divide-y divide-slate-100">
                       {filteredApps.map((app) => {
                         const orgName = orgMap.get(app.organizationId) || "Unknown Org";
                         const svcCount = serviceCounts.get(app.id) || 0;
@@ -374,41 +374,41 @@ export default function ApplicationsPage() {
                         return (
                           <tr
                             key={app.id}
-                            className="hover:bg-slate-800/30 transition-colors"
+                            className="hover:bg-slate-50 transition-colors"
                           >
                             {/* Application Name */}
                             <td className="px-6 py-4">
-                              <div className="font-sans font-bold text-slate-100 text-sm">
+                              <div className="font-sans font-bold text-slate-900 text-sm">
                                 {app.name}
                               </div>
-                              <div className="text-[11px] text-slate-400 font-mono">
+                              <div className="text-[11px] text-slate-500 font-mono">
                                 ID: {app.id.slice(0, 8)}
                               </div>
                             </td>
 
                             {/* Organization */}
                             <td className="px-6 py-4">
-                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-slate-950/80 border border-slate-800 text-slate-300 font-sans text-xs">
-                                <Building2 className="w-3 h-3 text-cyan-400" />
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-white border border-slate-200 text-slate-700 font-sans text-xs">
+                                <Building2 className="w-3 h-3 text-blue-600" />
                                 {orgName}
                               </span>
                             </td>
 
                             {/* Description */}
-                            <td className="px-6 py-4 text-slate-300 font-sans max-w-xs truncate">
+                            <td className="px-6 py-4 text-slate-700 font-sans max-w-xs truncate">
                               {app.description || "-"}
                             </td>
 
                             {/* Services Count */}
                             <td className="px-6 py-4">
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-indigo-950/60 text-indigo-400 border border-indigo-800/50">
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-indigo-50 text-indigo-600 border border-indigo-200">
                                 <Server className="w-3 h-3" />
                                 {svcCount} {svcCount === 1 ? "service" : "services"}
                               </span>
                             </td>
 
                             {/* Created At */}
-                            <td className="px-6 py-4 text-slate-400">
+                            <td className="px-6 py-4 text-slate-500">
                               {formatDate(app.createdAt)}
                             </td>
 
@@ -417,14 +417,14 @@ export default function ApplicationsPage() {
                               <div className="flex items-center justify-end gap-2">
                                 <button
                                   onClick={() => openEditModal(app)}
-                                  className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-slate-100 transition-colors"
+                                  className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 transition-colors"
                                   title="Edit application"
                                 >
                                   <Edit2 className="w-3.5 h-3.5" />
                                 </button>
                                 <button
                                   onClick={() => setDeletingApp(app)}
-                                  className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-slate-400 hover:text-rose-300 transition-colors"
+                                  className="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-700 transition-colors"
                                   title="Delete application"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
@@ -452,14 +452,14 @@ export default function ApplicationsPage() {
       >
         <form onSubmit={handleCreate} className="space-y-4">
           <div>
-            <label className="block text-xs font-mono font-medium text-slate-300 uppercase mb-1.5">
+            <label className="block text-xs font-mono font-medium text-slate-700 uppercase mb-1.5">
               Parent Organization *
             </label>
             <select
               required
               value={createOrgId}
               onChange={(e) => setCreateOrgId(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-xs text-slate-100 font-mono focus:outline-none focus:border-cyan-500"
+              className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-xs text-slate-900 font-mono focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
             >
               {organizations.map((org) => (
                 <option key={org.id} value={org.id}>
@@ -470,7 +470,7 @@ export default function ApplicationsPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-mono font-medium text-slate-300 uppercase mb-1.5">
+            <label className="block text-xs font-mono font-medium text-slate-700 uppercase mb-1.5">
               Application Name *
             </label>
             <input
@@ -479,12 +479,12 @@ export default function ApplicationsPage() {
               placeholder="e.g. Shopping App"
               value={createName}
               onChange={(e) => setCreateName(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-xs text-slate-100 placeholder:text-slate-400 font-mono focus:outline-none focus:border-cyan-500"
+              className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-xs text-slate-900 placeholder:text-slate-400 font-sans focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-mono font-medium text-slate-300 uppercase mb-1.5">
+            <label className="block text-xs font-mono font-medium text-slate-700 uppercase mb-1.5">
               Description
             </label>
             <textarea
@@ -492,22 +492,22 @@ export default function ApplicationsPage() {
               placeholder="e.g. Demo shopping application with checkout and product catalog"
               value={createDesc}
               onChange={(e) => setCreateDesc(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-xs text-slate-100 placeholder:text-slate-400 font-sans focus:outline-none focus:border-cyan-500 resize-none"
+              className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-xs text-slate-900 placeholder:text-slate-400 font-sans focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 resize-none"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
             <button
               type="button"
               onClick={() => setIsCreateOpen(false)}
-              className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-750 text-slate-300 text-xs font-medium transition-colors"
+              className="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isCreating}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold shadow-lg shadow-cyan-600/20 transition-all duration-150 active:scale-95 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition-all duration-150 active:scale-95 disabled:opacity-50"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>{isCreating ? "Creating..." : "Create Application"}</span>
@@ -525,14 +525,14 @@ export default function ApplicationsPage() {
       >
         <form onSubmit={handleEdit} className="space-y-4">
           <div>
-            <label className="block text-xs font-mono font-medium text-slate-300 uppercase mb-1.5">
+            <label className="block text-xs font-mono font-medium text-slate-700 uppercase mb-1.5">
               Parent Organization *
             </label>
             <select
               required
               value={editOrgId}
               onChange={(e) => setEditOrgId(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-xs text-slate-100 font-mono focus:outline-none focus:border-cyan-500"
+              className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-xs text-slate-900 font-mono focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
             >
               {organizations.map((org) => (
                 <option key={org.id} value={org.id}>
@@ -543,7 +543,7 @@ export default function ApplicationsPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-mono font-medium text-slate-300 uppercase mb-1.5">
+            <label className="block text-xs font-mono font-medium text-slate-700 uppercase mb-1.5">
               Application Name *
             </label>
             <input
@@ -551,34 +551,34 @@ export default function ApplicationsPage() {
               required
               value={editName}
               onChange={(e) => setEditName(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-xs text-slate-100 font-mono focus:outline-none focus:border-cyan-500"
+              className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-xs text-slate-900 font-mono focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-mono font-medium text-slate-300 uppercase mb-1.5">
+            <label className="block text-xs font-mono font-medium text-slate-700 uppercase mb-1.5">
               Description
             </label>
             <textarea
               rows={3}
               value={editDesc}
               onChange={(e) => setEditDesc(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-xs text-slate-100 font-sans focus:outline-none focus:border-cyan-500 resize-none"
+              className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-xs text-slate-900 font-sans focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 resize-none"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
             <button
               type="button"
               onClick={() => setEditingApp(null)}
-              className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-750 text-slate-300 text-xs font-medium transition-colors"
+              className="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isUpdating}
-              className="px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold shadow-lg shadow-cyan-600/20 transition-all duration-150 active:scale-95 disabled:opacity-50"
+              className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition-all duration-150 active:scale-95 disabled:opacity-50"
             >
               {isUpdating ? "Saving..." : "Save Changes"}
             </button>

@@ -77,17 +77,17 @@ export default function ServicesPage() {
           <div className="space-y-6">
             {/* Summary cards */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="p-5 rounded-xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-sm">
-                <span className="text-xs font-mono text-slate-400 uppercase">Total Services</span>
-                <div className="text-2xl font-bold font-mono text-slate-100 mt-1">{services.length}</div>
+              <div className="p-5 rounded-xl bg-white border border-slate-200 shadow-sm">
+                <span className="text-xs font-mono text-slate-500 uppercase">Total Services</span>
+                <div className="text-2xl font-bold font-mono text-slate-900 mt-1">{services.length}</div>
               </div>
-              <div className="p-5 rounded-xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-sm">
-                <span className="text-xs font-mono text-slate-400 uppercase">Total Operations</span>
-                <div className="text-2xl font-bold font-mono text-cyan-400 mt-1">{operations.length}</div>
+              <div className="p-5 rounded-xl bg-white border border-slate-200 shadow-sm">
+                <span className="text-xs font-mono text-slate-500 uppercase">Total Operations</span>
+                <div className="text-2xl font-bold font-mono text-blue-600 mt-1">{operations.length}</div>
               </div>
-              <div className="p-5 rounded-xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-sm">
-                <span className="text-xs font-mono text-slate-400 uppercase">Architecture</span>
-                <div className="text-2xl font-bold font-mono text-indigo-400 mt-1">Multi-Runtime Subgraphs</div>
+              <div className="p-5 rounded-xl bg-white border border-slate-200 shadow-sm">
+                <span className="text-xs font-mono text-slate-500 uppercase">Architecture</span>
+                <div className="text-2xl font-bold font-mono text-indigo-600 mt-1">Multi-Runtime Subgraphs</div>
               </div>
             </div>
 
@@ -95,10 +95,10 @@ export default function ServicesPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {isLoading ? (
                 [...Array(2)].map((_, i) => (
-                  <div key={i} className="h-44 bg-slate-900/60 border border-slate-800 rounded-xl animate-pulse p-6"></div>
+                  <div key={i} className="h-44 bg-white border border-slate-200 rounded-xl animate-pulse p-6"></div>
                 ))
               ) : services.length === 0 ? (
-                <div className="col-span-2 p-12 text-center text-slate-400 text-xs font-mono bg-slate-900/40 rounded-xl border border-slate-800">
+                <div className="col-span-2 p-12 text-center text-slate-500 text-xs font-mono bg-white rounded-xl border border-slate-200">
                   No upstream GraphQL services registered yet.
                 </div>
               ) : (
@@ -108,37 +108,37 @@ export default function ServicesPage() {
                   return (
                     <div
                       key={svc.id}
-                      className="p-6 rounded-xl bg-slate-900/60 border border-slate-800/80 hover:border-slate-700 transition-all backdrop-blur-sm space-y-4 flex flex-col justify-between"
+                      className="p-6 rounded-xl bg-white border border-slate-200 shadow-sm hover:border-slate-300 transition-all space-y-4 flex flex-col justify-between"
                     >
                       <div className="space-y-3">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2.5">
-                            <div className="w-8 h-8 rounded-lg bg-cyan-950/60 border border-cyan-800/50 flex items-center justify-center text-cyan-400">
+                            <div className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600">
                               <Server className="w-4 h-4" />
                             </div>
-                            <h3 className="text-base font-bold text-slate-100 font-sans">
+                            <h3 className="text-base font-bold text-slate-900 font-sans">
                               {svc.name}
                             </h3>
                           </div>
-                          <span className="px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-emerald-950/60 text-emerald-400 border border-emerald-800/50">
+                          <span className="px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-emerald-50 text-emerald-600 border border-emerald-200">
                             {svc.environment}
                           </span>
                         </div>
 
                         {/* Endpoint URL */}
-                        <div className="p-3 rounded-lg bg-slate-950/70 border border-slate-800/80 flex items-center gap-2 font-mono text-xs text-slate-300">
-                          <Globe className="w-3.5 h-3.5 text-cyan-400 flex-shrink-0" />
+                        <div className="p-3 rounded-lg bg-white border border-slate-200 flex items-center gap-2 font-mono text-xs text-slate-700">
+                          <Globe className="w-3.5 h-3.5 text-blue-600 flex-shrink-0" />
                           <span className="truncate select-all">{svc.endpoint}</span>
                         </div>
                       </div>
 
                       {/* Stats & Timestamps */}
-                      <div className="pt-3 border-t border-slate-800/60 flex items-center justify-between text-xs font-mono text-slate-400">
-                        <div className="flex items-center gap-1.5 text-slate-300">
-                          <Layers className="w-3.5 h-3.5 text-indigo-400" />
+                      <div className="pt-3 border-t border-slate-200 flex items-center justify-between text-xs font-mono text-slate-500">
+                        <div className="flex items-center gap-1.5 text-slate-700">
+                          <Layers className="w-3.5 h-3.5 text-indigo-600" />
                           <span>{opsCount} Operations</span>
                         </div>
-                        <div className="flex items-center gap-1 text-slate-400">
+                        <div className="flex items-center gap-1 text-slate-500">
                           <Calendar className="w-3.5 h-3.5" />
                           <span>{formatDate(svc.createdAt)}</span>
                         </div>
