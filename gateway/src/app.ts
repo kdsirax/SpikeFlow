@@ -45,6 +45,7 @@ import { ExecutionHistoryService } from "./domains/execution-history/execution-h
 import { gatewayRouter } from "./domains/gateway/gateway.router.js";
 import { cacheService } from "./shared/cache/cache.service.js";
 import { metricsRegistry } from "./shared/metrics/prometheus.js";
+import { parseApiKeys, requireApiKey } from "./shared/auth/api-key.middleware.js";
 
 import { logger } from "./shared/logger/logger.js";
 
@@ -156,12 +157,24 @@ export async function startServer() {
     res.send(await metricsRegistry.metrics());
   });
 
+  // API keys (comma-separated env vars). Unset = open access, with a startup warning.
+  const managementAuth = requireApiKey({
+    name: "management API",
+    keys: parseApiKeys(process.env.MANAGEMENT_API_KEYS),
+    allowBearer: true,
+  });
+  const gatewayAuth = requireApiKey({
+    name: "gateway",
+    keys: parseApiKeys(process.env.GATEWAY_API_KEYS),
+  });
+
   // POST /gateway — accepts any named GraphQL operation and forwards it upstream
-  app.use("/gateway", gatewayRouter);
+  app.use("/gateway", gatewayAuth, gatewayRouter);
 
   // /graphql — Apollo management API
   app.use(
     "/graphql",
+    managementAuth,
     expressMiddleware(server, {
       context: async () => ({
         organizationService,
