@@ -5,6 +5,7 @@ export const typeDefs = `#graphql
     name: String!
     endpoint: String!
     serverlessEndpoint: String
+    kubernetesEndpoint: String
     environment: String!
     createdAt: String!
     updatedAt: String!
@@ -15,6 +16,7 @@ export const typeDefs = `#graphql
     name: String!
     endpoint: String!
     serverlessEndpoint: String
+    kubernetesEndpoint: String
     environment: String!
   }
 
@@ -24,6 +26,8 @@ export const typeDefs = `#graphql
     endpoint: String
     "Set to null to remove the serverless endpoint."
     serverlessEndpoint: String
+    "Set to null to remove the Kubernetes endpoint."
+    kubernetesEndpoint: String
     environment: String
   }
 

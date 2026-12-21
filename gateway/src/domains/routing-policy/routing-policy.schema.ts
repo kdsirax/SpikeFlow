@@ -2,6 +2,7 @@ export const typeDefs = `#graphql
   enum Runtime {
     DOCKER
     SERVERLESS
+    KUBERNETES
   }
 
   type RoutingPolicy {

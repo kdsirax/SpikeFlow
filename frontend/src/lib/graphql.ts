@@ -1,4 +1,6 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/graphql";
+// The browser talks to the dashboard's own /api/graphql route, which forwards
+// to the gateway with the management API key (see app/api/graphql/route.ts).
+const API_URL = "/api/graphql";
 
 export interface GraphQLResponse<T> {
   data?: T;
@@ -35,6 +37,12 @@ export async function graphqlRequest<T>(
     }),
     cache: "no-store",
   });
+
+  if (res.status === 401) {
+    throw new Error(
+      "The management API rejected the dashboard's API key. Set MANAGEMENT_API_KEY on the dashboard to one of the gateway's MANAGEMENT_API_KEYS."
+    );
+  }
 
   if (!res.ok) {
     throw new Error(`HTTP Error: ${res.status} ${res.statusText}`);

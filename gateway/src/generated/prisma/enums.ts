@@ -37,7 +37,8 @@ export type Priority = (typeof Priority)[keyof typeof Priority]
 
 export const Runtime = {
   DOCKER: 'DOCKER',
-  SERVERLESS: 'SERVERLESS'
+  SERVERLESS: 'SERVERLESS',
+  KUBERNETES: 'KUBERNETES'
 } as const
 
 export type Runtime = (typeof Runtime)[keyof typeof Runtime]

@@ -600,6 +600,76 @@ async function runSprint22Tests() {
     "Request velocity above requestThreshold (3 > 2 req/min) offloads to Serverless"
   );
 
+  // Test 5.2d: KUBERNETES preferred but the service has no kubernetes endpoint -> Docker
+  const noK8sOperation = await opRepo.create({
+    name: "RunOnMissingCluster",
+    type: "QUERY",
+    estimatedCost: "LOW",
+    cacheable: false,
+    requiresDatabase: false,
+    priority: "LOW",
+    graphQLServiceId: noSlsService.id,
+  });
+  await polRepo.create({
+    operationId: noK8sOperation.id,
+    preferredRuntime: Runtime.KUBERNETES,
+    cpuThreshold: 90,
+    requestThreshold: 1000,
+    enabled: false,
+  });
+  const noK8sBody: any = await (
+    await fetch("http://localhost:9875/gateway", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: "query RunOnMissingCluster { products { id name } }" }),
+    })
+  ).json();
+  assert(
+    noK8sBody.data?.products?.[0]?.name === "High-Performance Gateway Node",
+    "KUBERNETES decision without a kubernetes endpoint falls back to Docker"
+  );
+
+  // Kubernetes-enabled service used by the following tests
+  const k8sService = await svcRepo.create({
+    name: "Cluster Service",
+    endpoint: "http://localhost:9876/graphql",
+    serverlessEndpoint: null,
+    kubernetesEndpoint: "http://k8s.invalid/graphql",
+    environment: "production",
+    applicationId: "app-catalog-1",
+  });
+
+  // Test 5.2e: SERVERLESS offload on a service with only a kubernetes endpoint -> Kubernetes
+  mockMetrics.mockCpu = 95;
+  const slsToK8sOperation = await opRepo.create({
+    name: "SpikeToCluster",
+    type: "QUERY",
+    estimatedCost: "LOW",
+    cacheable: false,
+    requiresDatabase: false,
+    priority: "LOW",
+    graphQLServiceId: k8sService.id,
+  });
+  await polRepo.create({
+    operationId: slsToK8sOperation.id,
+    preferredRuntime: Runtime.DOCKER,
+    cpuThreshold: 70,
+    requestThreshold: 1000,
+    enabled: true,
+  });
+  const slsToK8sBody: any = await (
+    await fetch("http://localhost:9875/gateway", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: "query SpikeToCluster { compute }" }),
+    })
+  ).json();
+  assert(
+    slsToK8sBody.runtime === "Kubernetes",
+    "SERVERLESS decision without a serverless endpoint falls back to Kubernetes when one is set"
+  );
+  mockMetrics.mockCpu = 20;
+
   // Test 5.3: Gateway with custom registered executor (e.g. K8s preferred)
   const k8sOperation = await opRepo.create({
     name: "RunBatchCompute",
@@ -608,7 +678,7 @@ async function runSprint22Tests() {
     cacheable: false,
     requiresDatabase: false,
     priority: "LOW",
-    graphQLServiceId: dummyService.id,
+    graphQLServiceId: k8sService.id,
   });
 
   await polRepo.create({

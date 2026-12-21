@@ -49,6 +49,11 @@ services:
       # Optional: sent as "Authorization: Bearer <token>" to serverless endpoints
       SERVERLESS_AUTH_TOKEN: ${SERVERLESS_AUTH_TOKEN:-}
       SERVERLESS_TIMEOUT_MS: ${SERVERLESS_TIMEOUT_MS:-30000}
+      KUBERNETES_AUTH_TOKEN: ${KUBERNETES_AUTH_TOKEN:-}
+      KUBERNETES_TIMEOUT_MS: ${KUBERNETES_TIMEOUT_MS:-15000}
+      # API keys (comma-separated). Empty = open access, with a startup warning.
+      MANAGEMENT_API_KEYS: ${MANAGEMENT_API_KEY:-}
+      GATEWAY_API_KEYS: ${GATEWAY_API_KEYS:-}
       # Host memory % above which traffic is offloaded to serverless
       MEMORY_THRESHOLD_PERCENT: ${MEMORY_THRESHOLD_PERCENT:-90}
       # Optional: OTLP/HTTP collector for traces, e.g. http://otel-collector:4318
@@ -94,7 +99,10 @@ services:
       - spikeflow
 
     environment:
-      - NEXT_PUBLIC_API_URL=http://localhost:4000/graphql
+      # The dashboard's server proxies /api/graphql to the gateway and adds the key,
+      # so the key never reaches the browser.
+      - SPIKEFLOW_API_URL=http://spikeflow:4000/graphql
+      - MANAGEMENT_API_KEY=${MANAGEMENT_API_KEY:-}
 
     ports:
       - "3000:3000"

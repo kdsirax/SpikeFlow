@@ -111,6 +111,7 @@ export const GET_SERVICES_PAGE = `#graphql
       name
       endpoint
       serverlessEndpoint
+      kubernetesEndpoint
       environment
       createdAt
       updatedAt

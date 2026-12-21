@@ -43,6 +43,7 @@ export interface GraphQLService {
   name: string;
   endpoint: string;
   serverlessEndpoint: string | null;
+  kubernetesEndpoint: string | null;
   environment: string;
   createdAt: string;
   updatedAt: string;
@@ -53,6 +54,7 @@ export interface CreateGraphQLServiceInput {
   name: string;
   endpoint: string;
   serverlessEndpoint?: string | null;
+  kubernetesEndpoint?: string | null;
   environment: string;
 }
 
@@ -61,6 +63,7 @@ export interface UpdateGraphQLServiceInput {
   name?: string;
   endpoint?: string;
   serverlessEndpoint?: string | null;
+  kubernetesEndpoint?: string | null;
   environment?: string;
 }
 
@@ -101,7 +104,7 @@ export interface UpdateOperationInput {
   priority?: Priority;
 }
 
-export type Runtime = "DOCKER" | "SERVERLESS";
+export type Runtime = "DOCKER" | "SERVERLESS" | "KUBERNETES";
 
 export interface RoutingPolicy {
   id: string;

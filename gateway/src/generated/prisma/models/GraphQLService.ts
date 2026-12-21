@@ -29,6 +29,7 @@ export type GraphQLServiceMinAggregateOutputType = {
   name: string | null
   endpoint: string | null
   serverlessEndpoint: string | null
+  kubernetesEndpoint: string | null
   environment: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -40,6 +41,7 @@ export type GraphQLServiceMaxAggregateOutputType = {
   name: string | null
   endpoint: string | null
   serverlessEndpoint: string | null
+  kubernetesEndpoint: string | null
   environment: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -51,6 +53,7 @@ export type GraphQLServiceCountAggregateOutputType = {
   name: number
   endpoint: number
   serverlessEndpoint: number
+  kubernetesEndpoint: number
   environment: number
   createdAt: number
   updatedAt: number
@@ -64,6 +67,7 @@ export type GraphQLServiceMinAggregateInputType = {
   name?: true
   endpoint?: true
   serverlessEndpoint?: true
+  kubernetesEndpoint?: true
   environment?: true
   createdAt?: true
   updatedAt?: true
@@ -75,6 +79,7 @@ export type GraphQLServiceMaxAggregateInputType = {
   name?: true
   endpoint?: true
   serverlessEndpoint?: true
+  kubernetesEndpoint?: true
   environment?: true
   createdAt?: true
   updatedAt?: true
@@ -86,6 +91,7 @@ export type GraphQLServiceCountAggregateInputType = {
   name?: true
   endpoint?: true
   serverlessEndpoint?: true
+  kubernetesEndpoint?: true
   environment?: true
   createdAt?: true
   updatedAt?: true
@@ -170,6 +176,7 @@ export type GraphQLServiceGroupByOutputType = {
   name: string
   endpoint: string
   serverlessEndpoint: string | null
+  kubernetesEndpoint: string | null
   environment: string
   createdAt: Date
   updatedAt: Date
@@ -202,6 +209,7 @@ export type GraphQLServiceWhereInput = {
   name?: Prisma.StringFilter<"GraphQLService"> | string
   endpoint?: Prisma.StringFilter<"GraphQLService"> | string
   serverlessEndpoint?: Prisma.StringNullableFilter<"GraphQLService"> | string | null
+  kubernetesEndpoint?: Prisma.StringNullableFilter<"GraphQLService"> | string | null
   environment?: Prisma.StringFilter<"GraphQLService"> | string
   createdAt?: Prisma.DateTimeFilter<"GraphQLService"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"GraphQLService"> | Date | string
@@ -215,6 +223,7 @@ export type GraphQLServiceOrderByWithRelationInput = {
   name?: Prisma.SortOrder
   endpoint?: Prisma.SortOrder
   serverlessEndpoint?: Prisma.SortOrderInput | Prisma.SortOrder
+  kubernetesEndpoint?: Prisma.SortOrderInput | Prisma.SortOrder
   environment?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -231,6 +240,7 @@ export type GraphQLServiceWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringFilter<"GraphQLService"> | string
   endpoint?: Prisma.StringFilter<"GraphQLService"> | string
   serverlessEndpoint?: Prisma.StringNullableFilter<"GraphQLService"> | string | null
+  kubernetesEndpoint?: Prisma.StringNullableFilter<"GraphQLService"> | string | null
   environment?: Prisma.StringFilter<"GraphQLService"> | string
   createdAt?: Prisma.DateTimeFilter<"GraphQLService"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"GraphQLService"> | Date | string
@@ -244,6 +254,7 @@ export type GraphQLServiceOrderByWithAggregationInput = {
   name?: Prisma.SortOrder
   endpoint?: Prisma.SortOrder
   serverlessEndpoint?: Prisma.SortOrderInput | Prisma.SortOrder
+  kubernetesEndpoint?: Prisma.SortOrderInput | Prisma.SortOrder
   environment?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -261,6 +272,7 @@ export type GraphQLServiceScalarWhereWithAggregatesInput = {
   name?: Prisma.StringWithAggregatesFilter<"GraphQLService"> | string
   endpoint?: Prisma.StringWithAggregatesFilter<"GraphQLService"> | string
   serverlessEndpoint?: Prisma.StringNullableWithAggregatesFilter<"GraphQLService"> | string | null
+  kubernetesEndpoint?: Prisma.StringNullableWithAggregatesFilter<"GraphQLService"> | string | null
   environment?: Prisma.StringWithAggregatesFilter<"GraphQLService"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"GraphQLService"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"GraphQLService"> | Date | string
@@ -272,6 +284,7 @@ export type GraphQLServiceCreateInput = {
   name: string
   endpoint: string
   serverlessEndpoint?: string | null
+  kubernetesEndpoint?: string | null
   environment: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -284,6 +297,7 @@ export type GraphQLServiceUncheckedCreateInput = {
   name: string
   endpoint: string
   serverlessEndpoint?: string | null
+  kubernetesEndpoint?: string | null
   environment: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -296,6 +310,7 @@ export type GraphQLServiceUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   endpoint?: Prisma.StringFieldUpdateOperationsInput | string
   serverlessEndpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kubernetesEndpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   environment?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -308,6 +323,7 @@ export type GraphQLServiceUncheckedUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   endpoint?: Prisma.StringFieldUpdateOperationsInput | string
   serverlessEndpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kubernetesEndpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   environment?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -320,6 +336,7 @@ export type GraphQLServiceCreateManyInput = {
   name: string
   endpoint: string
   serverlessEndpoint?: string | null
+  kubernetesEndpoint?: string | null
   environment: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -331,6 +348,7 @@ export type GraphQLServiceUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   endpoint?: Prisma.StringFieldUpdateOperationsInput | string
   serverlessEndpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kubernetesEndpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   environment?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -341,6 +359,7 @@ export type GraphQLServiceUncheckedUpdateManyInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   endpoint?: Prisma.StringFieldUpdateOperationsInput | string
   serverlessEndpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kubernetesEndpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   environment?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -362,6 +381,7 @@ export type GraphQLServiceCountOrderByAggregateInput = {
   name?: Prisma.SortOrder
   endpoint?: Prisma.SortOrder
   serverlessEndpoint?: Prisma.SortOrder
+  kubernetesEndpoint?: Prisma.SortOrder
   environment?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -373,6 +393,7 @@ export type GraphQLServiceMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   endpoint?: Prisma.SortOrder
   serverlessEndpoint?: Prisma.SortOrder
+  kubernetesEndpoint?: Prisma.SortOrder
   environment?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -384,6 +405,7 @@ export type GraphQLServiceMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   endpoint?: Prisma.SortOrder
   serverlessEndpoint?: Prisma.SortOrder
+  kubernetesEndpoint?: Prisma.SortOrder
   environment?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -456,6 +478,7 @@ export type GraphQLServiceCreateWithoutApplicationInput = {
   name: string
   endpoint: string
   serverlessEndpoint?: string | null
+  kubernetesEndpoint?: string | null
   environment: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -467,6 +490,7 @@ export type GraphQLServiceUncheckedCreateWithoutApplicationInput = {
   name: string
   endpoint: string
   serverlessEndpoint?: string | null
+  kubernetesEndpoint?: string | null
   environment: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -507,6 +531,7 @@ export type GraphQLServiceScalarWhereInput = {
   name?: Prisma.StringFilter<"GraphQLService"> | string
   endpoint?: Prisma.StringFilter<"GraphQLService"> | string
   serverlessEndpoint?: Prisma.StringNullableFilter<"GraphQLService"> | string | null
+  kubernetesEndpoint?: Prisma.StringNullableFilter<"GraphQLService"> | string | null
   environment?: Prisma.StringFilter<"GraphQLService"> | string
   createdAt?: Prisma.DateTimeFilter<"GraphQLService"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"GraphQLService"> | Date | string
@@ -518,6 +543,7 @@ export type GraphQLServiceCreateWithoutOperationsInput = {
   name: string
   endpoint: string
   serverlessEndpoint?: string | null
+  kubernetesEndpoint?: string | null
   environment: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -529,6 +555,7 @@ export type GraphQLServiceUncheckedCreateWithoutOperationsInput = {
   name: string
   endpoint: string
   serverlessEndpoint?: string | null
+  kubernetesEndpoint?: string | null
   environment: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -556,6 +583,7 @@ export type GraphQLServiceUpdateWithoutOperationsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   endpoint?: Prisma.StringFieldUpdateOperationsInput | string
   serverlessEndpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kubernetesEndpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   environment?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -567,6 +595,7 @@ export type GraphQLServiceUncheckedUpdateWithoutOperationsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   endpoint?: Prisma.StringFieldUpdateOperationsInput | string
   serverlessEndpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kubernetesEndpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   environment?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -578,6 +607,7 @@ export type GraphQLServiceCreateManyApplicationInput = {
   name: string
   endpoint: string
   serverlessEndpoint?: string | null
+  kubernetesEndpoint?: string | null
   environment: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -588,6 +618,7 @@ export type GraphQLServiceUpdateWithoutApplicationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   endpoint?: Prisma.StringFieldUpdateOperationsInput | string
   serverlessEndpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kubernetesEndpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   environment?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -599,6 +630,7 @@ export type GraphQLServiceUncheckedUpdateWithoutApplicationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   endpoint?: Prisma.StringFieldUpdateOperationsInput | string
   serverlessEndpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kubernetesEndpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   environment?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -610,6 +642,7 @@ export type GraphQLServiceUncheckedUpdateManyWithoutApplicationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   endpoint?: Prisma.StringFieldUpdateOperationsInput | string
   serverlessEndpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kubernetesEndpoint?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   environment?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -651,6 +684,7 @@ export type GraphQLServiceSelect<ExtArgs extends runtime.Types.Extensions.Intern
   name?: boolean
   endpoint?: boolean
   serverlessEndpoint?: boolean
+  kubernetesEndpoint?: boolean
   environment?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -665,6 +699,7 @@ export type GraphQLServiceSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   name?: boolean
   endpoint?: boolean
   serverlessEndpoint?: boolean
+  kubernetesEndpoint?: boolean
   environment?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -677,6 +712,7 @@ export type GraphQLServiceSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   name?: boolean
   endpoint?: boolean
   serverlessEndpoint?: boolean
+  kubernetesEndpoint?: boolean
   environment?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -689,13 +725,14 @@ export type GraphQLServiceSelectScalar = {
   name?: boolean
   endpoint?: boolean
   serverlessEndpoint?: boolean
+  kubernetesEndpoint?: boolean
   environment?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   applicationId?: boolean
 }
 
-export type GraphQLServiceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "endpoint" | "serverlessEndpoint" | "environment" | "createdAt" | "updatedAt" | "applicationId", ExtArgs["result"]["graphQLService"]>
+export type GraphQLServiceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "endpoint" | "serverlessEndpoint" | "kubernetesEndpoint" | "environment" | "createdAt" | "updatedAt" | "applicationId", ExtArgs["result"]["graphQLService"]>
 export type GraphQLServiceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   application?: boolean | Prisma.ApplicationDefaultArgs<ExtArgs>
   operations?: boolean | Prisma.GraphQLService$operationsArgs<ExtArgs>
@@ -723,6 +760,11 @@ export type $GraphQLServicePayload<ExtArgs extends runtime.Types.Extensions.Inte
      * (e.g. a Lambda function URL, Cloud Run or Vercel URL).
      */
     serverlessEndpoint: string | null
+    /**
+     * Optional in-cluster Kubernetes Service URL used when routing to KUBERNETES
+     * (e.g. http://products.default.svc.cluster.local/graphql).
+     */
+    kubernetesEndpoint: string | null
     environment: string
     createdAt: Date
     updatedAt: Date
@@ -1156,6 +1198,7 @@ export interface GraphQLServiceFieldRefs {
   readonly name: Prisma.FieldRef<"GraphQLService", 'String'>
   readonly endpoint: Prisma.FieldRef<"GraphQLService", 'String'>
   readonly serverlessEndpoint: Prisma.FieldRef<"GraphQLService", 'String'>
+  readonly kubernetesEndpoint: Prisma.FieldRef<"GraphQLService", 'String'>
   readonly environment: Prisma.FieldRef<"GraphQLService", 'String'>
   readonly createdAt: Prisma.FieldRef<"GraphQLService", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"GraphQLService", 'DateTime'>

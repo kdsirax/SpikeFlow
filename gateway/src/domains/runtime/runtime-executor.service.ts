@@ -2,6 +2,7 @@ import { Runtime } from "../routing-policy/routing-policy.types.js";
 import type { ExecutionRequest, ExecutionResult, RuntimeExecutor } from "./runtime.types.js";
 import { DockerRuntimeExecutor } from "./docker.executor.js";
 import { ServerlessRuntimeExecutor } from "./serverless.executor.js";
+import { KubernetesRuntimeExecutor } from "./kubernetes.executor.js";
 import { logger } from "../../shared/logger/logger.js";
 
 export class RuntimeExecutorService {
@@ -9,10 +10,12 @@ export class RuntimeExecutorService {
 
   constructor(
     dockerExecutor: RuntimeExecutor = new DockerRuntimeExecutor(),
-    serverlessExecutor: RuntimeExecutor = new ServerlessRuntimeExecutor()
+    serverlessExecutor: RuntimeExecutor = new ServerlessRuntimeExecutor(),
+    kubernetesExecutor: RuntimeExecutor = new KubernetesRuntimeExecutor()
   ) {
     this.registerExecutor(Runtime.DOCKER, dockerExecutor);
     this.registerExecutor(Runtime.SERVERLESS, serverlessExecutor);
+    this.registerExecutor(Runtime.KUBERNETES, kubernetesExecutor);
   }
 
   /**

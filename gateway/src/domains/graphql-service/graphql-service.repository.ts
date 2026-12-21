@@ -27,6 +27,7 @@ export class PrismaGraphQLServiceRepository implements IGraphQLServiceRepository
       name: item.name,
       endpoint: item.endpoint,
       serverlessEndpoint: item.serverlessEndpoint,
+      kubernetesEndpoint: item.kubernetesEndpoint,
       environment: item.environment,
       createdAt: item.createdAt.toISOString(),
       updatedAt: item.updatedAt.toISOString(),
@@ -41,6 +42,7 @@ export class PrismaGraphQLServiceRepository implements IGraphQLServiceRepository
           name: data.name,
           endpoint: data.endpoint,
           serverlessEndpoint: data.serverlessEndpoint ?? null,
+          kubernetesEndpoint: data.kubernetesEndpoint ?? null,
           environment: data.environment,
         },
       });
@@ -59,6 +61,7 @@ export class PrismaGraphQLServiceRepository implements IGraphQLServiceRepository
           ...(data.name !== undefined && { name: data.name }),
           ...(data.endpoint !== undefined && { endpoint: data.endpoint }),
           ...(data.serverlessEndpoint !== undefined && { serverlessEndpoint: data.serverlessEndpoint }),
+          ...(data.kubernetesEndpoint !== undefined && { kubernetesEndpoint: data.kubernetesEndpoint }),
           ...(data.environment !== undefined && { environment: data.environment }),
         },
       });

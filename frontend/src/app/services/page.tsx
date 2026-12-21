@@ -46,6 +46,7 @@ export default function ServicesPage() {
   const [createName, setCreateName] = useState("");
   const [createEndpoint, setCreateEndpoint] = useState("");
   const [createServerlessEndpoint, setCreateServerlessEndpoint] = useState("");
+  const [createKubernetesEndpoint, setCreateKubernetesEndpoint] = useState("");
   const [createEnv, setCreateEnv] = useState("development");
   const [isCreating, setIsCreating] = useState(false);
 
@@ -55,6 +56,7 @@ export default function ServicesPage() {
   const [editName, setEditName] = useState("");
   const [editEndpoint, setEditEndpoint] = useState("");
   const [editServerlessEndpoint, setEditServerlessEndpoint] = useState("");
+  const [editKubernetesEndpoint, setEditKubernetesEndpoint] = useState("");
   const [editEnv, setEditEnv] = useState("");
   const [isUpdating, setIsUpdating] = useState(false);
 
@@ -134,6 +136,7 @@ export default function ServicesPage() {
     setCreateName("");
     setCreateEndpoint("http://product-service:5000/graphql");
     setCreateServerlessEndpoint("");
+    setCreateKubernetesEndpoint("");
     setCreateEnv("development");
     setIsCreateOpen(true);
   };
@@ -151,6 +154,7 @@ export default function ServicesPage() {
           name: createName.trim(),
           endpoint: createEndpoint.trim(),
           serverlessEndpoint: createServerlessEndpoint.trim() || null,
+          kubernetesEndpoint: createKubernetesEndpoint.trim() || null,
           environment: createEnv.trim() || "development",
         },
       });
@@ -181,6 +185,7 @@ export default function ServicesPage() {
     setEditName(svc.name);
     setEditEndpoint(svc.endpoint);
     setEditServerlessEndpoint(svc.serverlessEndpoint ?? "");
+    setEditKubernetesEndpoint(svc.kubernetesEndpoint ?? "");
     setEditEnv(svc.environment);
   };
 
@@ -198,6 +203,7 @@ export default function ServicesPage() {
           name: editName.trim(),
           endpoint: editEndpoint.trim(),
           serverlessEndpoint: editServerlessEndpoint.trim() || null,
+          kubernetesEndpoint: editKubernetesEndpoint.trim() || null,
           environment: editEnv.trim(),
         },
       });
@@ -432,7 +438,16 @@ export default function ServicesPage() {
                                     Serverless: <span className="select-all text-violet-300">{svc.serverlessEndpoint}</span>
                                   </>
                                 ) : (
-                                  "No serverless endpoint (stays on Docker)"
+                                  "No serverless endpoint"
+                                )}
+                              </div>
+                              <div className="mt-0.5 text-[11px] text-slate-400 max-w-xs truncate">
+                                {svc.kubernetesEndpoint ? (
+                                  <>
+                                    Kubernetes: <span className="select-all text-indigo-300">{svc.kubernetesEndpoint}</span>
+                                  </>
+                                ) : (
+                                  "No Kubernetes endpoint"
                                 )}
                               </div>
                             </td>
@@ -560,6 +575,22 @@ export default function ServicesPage() {
 
           <div>
             <label className="block text-xs font-mono font-medium text-slate-300 uppercase mb-1.5">
+              Kubernetes Service URL (optional)
+            </label>
+            <input
+              type="url"
+              placeholder="e.g. http://products.default.svc.cluster.local/graphql"
+              value={createKubernetesEndpoint}
+              onChange={(e) => setCreateKubernetesEndpoint(e.target.value)}
+              className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-xs text-slate-100 placeholder:text-slate-400 font-mono focus:outline-none focus:border-cyan-500"
+            />
+            <p className="mt-1 text-[11px] text-slate-400">
+              Used when a policy prefers KUBERNETES, and as the spike target if there is no serverless endpoint.
+            </p>
+          </div>
+
+          <div>
+            <label className="block text-xs font-mono font-medium text-slate-300 uppercase mb-1.5">
               Environment
             </label>
             <select
@@ -658,6 +689,22 @@ export default function ServicesPage() {
             />
             <p className="mt-1 text-[11px] text-slate-400">
               Clear it to stop offloading this service to serverless.
+            </p>
+          </div>
+
+          <div>
+            <label className="block text-xs font-mono font-medium text-slate-300 uppercase mb-1.5">
+              Kubernetes Service URL (optional)
+            </label>
+            <input
+              type="url"
+              placeholder="e.g. http://products.default.svc.cluster.local/graphql"
+              value={editKubernetesEndpoint}
+              onChange={(e) => setEditKubernetesEndpoint(e.target.value)}
+              className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-xs text-slate-100 placeholder:text-slate-400 font-mono focus:outline-none focus:border-cyan-500"
+            />
+            <p className="mt-1 text-[11px] text-slate-400">
+              Clear it to stop routing this service to Kubernetes.
             </p>
           </div>
 
