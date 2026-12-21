@@ -71,6 +71,7 @@ export const CREATE_GRAPHQL_SERVICE = `#graphql
       name
       endpoint
       serverlessEndpoint
+      kubernetesEndpoint
       environment
       createdAt
       updatedAt
@@ -86,6 +87,7 @@ export const UPDATE_GRAPHQL_SERVICE = `#graphql
       name
       endpoint
       serverlessEndpoint
+      kubernetesEndpoint
       environment
       createdAt
       updatedAt

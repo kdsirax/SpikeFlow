@@ -68,18 +68,33 @@ export class GatewayService {
       return made;
     });
 
-    // Serverless offload needs a serverless endpoint on the service. Without one,
-    // keep serving the request on the container instead of failing it.
+    // Each non-Docker runtime needs its endpoint on the service. When it is missing,
+    // fall back instead of failing: SERVERLESS -> KUBERNETES (if set) -> DOCKER,
+    // KUBERNETES -> DOCKER.
     const serverlessUrl = graphqlService.serverlessEndpoint ?? undefined;
-    if (String(decision.runtime).toUpperCase() === Runtime.SERVERLESS && !serverlessUrl) {
+    const kubernetesUrl = graphqlService.kubernetesEndpoint ?? undefined;
+    const chosen = String(decision.runtime).toUpperCase();
+    if (chosen === Runtime.SERVERLESS && !serverlessUrl) {
+      const fallback = kubernetesUrl ? Runtime.KUBERNETES : Runtime.DOCKER;
+      const label = fallback === Runtime.KUBERNETES ? "Kubernetes" : "Docker";
+      logger.warn(
+        { requestId, operationName, serviceName: graphqlService.name, fallback },
+        `SERVERLESS chosen but the service has no serverlessEndpoint; falling back to ${label}`
+      );
+      decision = {
+        ...decision,
+        runtime: fallback,
+        reason: `${decision.reason}; no serverless endpoint configured, fell back to ${label}`,
+      };
+    } else if (chosen === Runtime.KUBERNETES && !kubernetesUrl) {
       logger.warn(
         { requestId, operationName, serviceName: graphqlService.name },
-        "SERVERLESS chosen but the service has no serverlessEndpoint; falling back to Docker"
+        "KUBERNETES chosen but the service has no kubernetesEndpoint; falling back to Docker"
       );
       decision = {
         ...decision,
         runtime: Runtime.DOCKER,
-        reason: `${decision.reason}; no serverless endpoint configured, fell back to Docker`,
+        reason: `${decision.reason}; no Kubernetes endpoint configured, fell back to Docker`,
       };
     }
 
@@ -112,7 +127,12 @@ export class GatewayService {
         "gateway.execute",
         {
           "spikeflow.runtime": executionRuntime,
-          "server.address": executionRuntime.toUpperCase() === Runtime.SERVERLESS ? serverlessUrl : forwardUrl,
+          "server.address":
+            executionRuntime.toUpperCase() === Runtime.SERVERLESS
+              ? serverlessUrl
+              : executionRuntime.toUpperCase() === Runtime.KUBERNETES
+                ? kubernetesUrl
+                : forwardUrl,
         },
         () => this.runtimeExecutorService.execute({
         query,
@@ -121,6 +141,7 @@ export class GatewayService {
         requestId,
         targetUrl: forwardUrl,
         serverlessUrl,
+        kubernetesUrl,
         decision,
         operationId: operation.id,
         metadata: {

@@ -28,6 +28,7 @@ import {
   CheckCircle2,
   XCircle,
   Search,
+  Boxes,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -300,6 +301,7 @@ export default function RoutingPoliciesPage() {
                   <option value="ALL">All Preferred Runtimes</option>
                   <option value="DOCKER">Docker</option>
                   <option value="SERVERLESS">Serverless</option>
+                  <option value="KUBERNETES">Kubernetes</option>
                 </select>
 
                 {/* Status Filter */}
@@ -417,6 +419,11 @@ export default function RoutingPoliciesPage() {
                                   <Server className="w-3.5 h-3.5" />
                                   Docker
                                 </span>
+                              ) : pol.preferredRuntime === "KUBERNETES" ? (
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-indigo-950/60 border border-indigo-800/50 text-indigo-400 font-mono text-xs">
+                                  <Boxes className="w-3.5 h-3.5" />
+                                  Kubernetes
+                                </span>
                               ) : (
                                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-amber-950/60 border border-amber-800/50 text-amber-400 font-mono text-xs">
                                   <Zap className="w-3.5 h-3.5" />
@@ -529,6 +536,7 @@ export default function RoutingPoliciesPage() {
             >
               <option value="DOCKER">DOCKER (Standard Compute Forwarding)</option>
               <option value="SERVERLESS">SERVERLESS (Auto-scaling Cloud Function / Lambda)</option>
+              <option value="KUBERNETES">KUBERNETES (Service URL in your cluster)</option>
             </select>
           </div>
 
@@ -635,6 +643,7 @@ export default function RoutingPoliciesPage() {
             >
               <option value="DOCKER">DOCKER (Standard Compute Forwarding)</option>
               <option value="SERVERLESS">SERVERLESS (Auto-scaling Cloud Function / Lambda)</option>
+              <option value="KUBERNETES">KUBERNETES (Service URL in your cluster)</option>
             </select>
           </div>
 

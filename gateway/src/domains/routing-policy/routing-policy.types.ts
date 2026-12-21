@@ -1,6 +1,7 @@
 export enum Runtime {
   DOCKER = "DOCKER",
   SERVERLESS = "SERVERLESS",
+  KUBERNETES = "KUBERNETES",
 }
 
 export interface RoutingPolicy {

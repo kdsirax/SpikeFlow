@@ -4,7 +4,7 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "test": "tsx src/test.sprint20.ts && tsx src/test.sprint22.ts && tsx src/test.sprint23.ts",
+    "test": "tsx src/test.sprint20.ts && tsx src/test.sprint22.ts && tsx src/test.sprint23.ts && tsx src/test.auth.ts && tsx src/test.kubernetes.ts",
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js"

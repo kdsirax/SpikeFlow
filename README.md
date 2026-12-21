@@ -174,7 +174,7 @@ erDiagram
     ROUTING_POLICY {
         string id PK
         string operationId FK, UK
-        enum preferredRuntime "DOCKER | SERVERLESS"
+        enum preferredRuntime "DOCKER | SERVERLESS | KUBERNETES"
         float cpuThreshold
         int requestThreshold
         boolean enabled
@@ -243,7 +243,7 @@ return {
 
 Each GraphQL service can register an optional **`serverlessEndpoint`**: any HTTP URL that accepts a standard GraphQL POST, such as an AWS Lambda function URL, Google Cloud Run, or a Vercel/Netlify function. When the decision engine picks `SERVERLESS`, the gateway forwards the request there instead of to the container `endpoint`.
 
-- If a service has no `serverlessEndpoint`, a `SERVERLESS` decision falls back to Docker, and the execution history notes why.
+- If a service has no `serverlessEndpoint`, a `SERVERLESS` decision falls back to Kubernetes when the service has a `kubernetesEndpoint`, otherwise to Docker. The execution history notes why.
 - `SERVERLESS_AUTH_TOKEN` (optional) is sent as `Authorization: Bearer <token>`.
 - `SERVERLESS_TIMEOUT_MS` (default `30000`) bounds slow cold starts. A timeout returns `504`.
 
@@ -255,6 +255,14 @@ mutation {
   ) { id serverlessEndpoint }
 }
 ```
+
+### Kubernetes runtime
+
+Each GraphQL service can also register an optional **`kubernetesEndpoint`**: the URL of a Kubernetes Service or Ingress running the same GraphQL server, e.g. `http://products.default.svc.cluster.local/graphql`. Scaling stays with Kubernetes (HPA or KEDA); SpikeFlow only decides when to send traffic there.
+
+- Set a routing policy's `preferredRuntime` to `KUBERNETES` to run that operation on the cluster.
+- A `KUBERNETES` decision on a service without a `kubernetesEndpoint` falls back to Docker.
+- `KUBERNETES_AUTH_TOKEN` (optional) is sent as `Authorization: Bearer <token>`; `KUBERNETES_TIMEOUT_MS` defaults to `15000`.
 
 ### Executor contract
 
@@ -299,6 +307,23 @@ The gateway exposes `GET /metrics` on port 4000 for Prometheus. It is deliberate
 | `spikeflow_routing_decisions_total` | runtime, trigger (`cpu`, `request_rate`, `memory`, `db_mutation`, `policy_disabled`, `preferred`) | Why each runtime was chosen |
 | `spikeflow_gateway_rejected_total` | status_code | Gateway responses with status 400 and above |
 | `spikeflow_process_*`, `spikeflow_nodejs_*` | | Node.js process defaults (CPU, memory, event loop, GC) |
+
+### API keys
+
+Both entry points can require a key in the `x-api-key` header. Requests without a valid key get `401 UNAUTHENTICATED`.
+
+| Variable | Protects | Notes |
+| :--- | :--- | :--- |
+| `MANAGEMENT_API_KEYS` (compose: `MANAGEMENT_API_KEY`) | `/graphql` | Also accepts `Authorization: Bearer <key>` |
+| `GATEWAY_API_KEYS` | `/gateway` | `x-api-key` only, so `Authorization` stays free for your upstream service |
+
+Both take a comma-separated list, so you can rotate keys without downtime. Empty means open access, and the gateway logs a warning at startup. The dashboard never sees the key: the browser calls the dashboard's own `/api/graphql` route, which adds `MANAGEMENT_API_KEY` on the server and forwards to `SPIKEFLOW_API_URL`.
+
+```bash
+curl -X POST http://localhost/gateway \
+  -H "Content-Type: application/json" -H "x-api-key: $GATEWAY_KEY" \
+  -d '{"query":"query GetProducts { products { id name } }"}'
+```
 
 ### Rate limiting
 

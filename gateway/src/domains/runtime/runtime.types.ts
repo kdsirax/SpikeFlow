@@ -8,6 +8,8 @@ export interface ExecutionRequest {
   targetUrl?: string | undefined;
   /** Serverless HTTP endpoint for the target service, used by the SERVERLESS executor. */
   serverlessUrl?: string | undefined;
+  /** In-cluster Kubernetes Service URL for the target service, used by the KUBERNETES executor. */
+  kubernetesUrl?: string | undefined;
   decision?: RuntimeDecision | undefined;
   operationId?: string | undefined;
   metadata?: Record<string, unknown> | undefined;
