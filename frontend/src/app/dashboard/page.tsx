@@ -69,8 +69,8 @@ export default function DashboardOverviewPage() {
   return (
     <div className="flex-1 flex flex-col">
       <Header
-        title="Dashboard Overview"
-        subtitle="Intelligent GraphQL Execution Layer • Real-time Telemetry & Decision Observability"
+        title="Overview"
+        subtitle="Real-time traffic, latency and routing decisions"
         onRefresh={() => fetchData(false)}
         isLoading={isRefreshing || isLoading}
         lastUpdated={lastUpdated}
@@ -88,12 +88,12 @@ export default function DashboardOverviewPage() {
         ) : (
           <>
             {/* KPI Stat Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
               <StatCard
                 title="Total Requests"
                 value={metrics?.totalRequests.toLocaleString() ?? 0}
                 subtext="All-time gateway executions"
-                icon={<Activity className="w-4 h-4 text-cyan-400" />}
+                icon={<Activity className="w-4 h-4 text-blue-600" />}
                 trendColor="cyan"
                 isLoading={isLoading}
               />
@@ -102,7 +102,7 @@ export default function DashboardOverviewPage() {
                 value={metrics?.avgLatency ?? 0}
                 unit="ms"
                 subtext="Execution & network duration"
-                icon={<Clock className="w-4 h-4 text-indigo-400" />}
+                icon={<Clock className="w-4 h-4 text-indigo-600" />}
                 trendColor="indigo"
                 isLoading={isLoading}
               />
@@ -110,7 +110,7 @@ export default function DashboardOverviewPage() {
                 title="Cache Hit Rate"
                 value={metrics ? `${metrics.cacheHitRate}%` : "0%"}
                 subtext="Redis query resolution savings"
-                icon={<Database className="w-4 h-4 text-emerald-400" />}
+                icon={<Database className="w-4 h-4 text-emerald-600" />}
                 trendColor="emerald"
                 isLoading={isLoading}
               />
@@ -118,7 +118,7 @@ export default function DashboardOverviewPage() {
                 title="Failure Rate"
                 value={metrics ? `${metrics.failureRate}%` : "0%"}
                 subtext="Failed execution percentage"
-                icon={<AlertCircle className="w-4 h-4 text-rose-400" />}
+                icon={<AlertCircle className="w-4 h-4 text-rose-600" />}
                 trendColor={metrics && metrics.failureRate > 0 ? "rose" : "emerald"}
                 isLoading={isLoading}
               />

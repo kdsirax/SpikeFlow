@@ -17,26 +17,26 @@ export function RuntimeChart({
   const getRuntimeIcon = (runtime: string) => {
     switch (runtime.toLowerCase()) {
       case "docker":
-        return <Server className="w-4 h-4 text-cyan-400" />;
+        return <Server className="w-4 h-4 text-blue-600" />;
       case "serverless":
-        return <Zap className="w-4 h-4 text-amber-400" />;
+        return <Zap className="w-4 h-4 text-amber-600" />;
       case "cloudrun":
-        return <Cloud className="w-4 h-4 text-blue-400" />;
+        return <Cloud className="w-4 h-4 text-sky-600" />;
       case "kubernetes":
-        return <Layers className="w-4 h-4 text-indigo-400" />;
+        return <Layers className="w-4 h-4 text-indigo-600" />;
       default:
-        return <Server className="w-4 h-4 text-slate-400" />;
+        return <Server className="w-4 h-4 text-slate-500" />;
     }
   };
 
   const getRuntimeColor = (runtime: string) => {
     switch (runtime.toLowerCase()) {
       case "docker":
-        return "bg-cyan-500";
+        return "bg-blue-500";
       case "serverless":
         return "bg-amber-500";
       case "cloudrun":
-        return "bg-blue-500";
+        return "bg-sky-400";
       case "kubernetes":
         return "bg-indigo-500";
       default:
@@ -45,35 +45,35 @@ export function RuntimeChart({
   };
 
   return (
-    <div className="p-6 rounded-xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-sm flex flex-col justify-between">
+    <div className="p-6 rounded-xl bg-white border border-slate-200 shadow-sm flex flex-col justify-between">
       <div>
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h2 className="text-sm font-semibold font-mono text-slate-200 uppercase tracking-wider">
+            <h2 className="text-sm font-semibold text-slate-900">
               Runtime Distribution
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-500">
               Live routing decisions executed across compute engines
             </p>
           </div>
-          <span className="text-xs font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
+          <span className="text-xs px-2 py-0.5 rounded whitespace-nowrap bg-slate-100 text-slate-700 border border-slate-200">
             {totalRequests} Total
           </span>
         </div>
 
         {isLoading ? (
           <div className="space-y-4 py-4">
-            <div className="h-4 bg-slate-800 rounded animate-pulse w-full"></div>
-            <div className="h-16 bg-slate-800 rounded animate-pulse w-full"></div>
+            <div className="h-4 bg-slate-100 rounded animate-pulse w-full"></div>
+            <div className="h-16 bg-slate-100 rounded animate-pulse w-full"></div>
           </div>
         ) : distribution.length === 0 ? (
-          <div className="py-10 text-center text-slate-400 text-xs font-mono">
+          <div className="py-10 text-center text-slate-500 text-xs">
             No runtime data available yet.
           </div>
         ) : (
           <div className="space-y-4 mt-2">
             {/* Multi-color Progress bar */}
-            <div className="h-3 w-full bg-slate-800 rounded-full overflow-hidden flex">
+            <div className="h-3 w-full bg-slate-100 rounded-full overflow-hidden flex gap-0.5">
               {distribution.map((item) => (
                 <div
                   key={item.runtime}
@@ -89,22 +89,22 @@ export function RuntimeChart({
               {distribution.map((item) => (
                 <div
                   key={item.runtime}
-                  className="flex items-center justify-between p-2.5 rounded-lg bg-slate-950/40 border border-slate-850 hover:border-slate-750 transition-colors"
+                  className="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 border border-slate-200 hover:border-slate-300 transition-colors"
                 >
                   <div className="flex items-center gap-2.5">
                     {getRuntimeIcon(item.runtime)}
                     <div>
-                      <div className="text-xs font-semibold text-slate-200">
+                      <div className="text-xs font-semibold text-slate-800">
                         {item.runtime}
                       </div>
-                      <div className="text-[11px] text-slate-400 font-mono">
+                      <div className="text-[11px] text-slate-500">
                         {item.count} {item.count === 1 ? "request" : "requests"}
                       </div>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <span className="text-sm font-bold font-mono text-slate-100">
+                    <span className="text-sm font-bold text-slate-900">
                       {item.percentage}%
                     </span>
                   </div>
@@ -115,9 +115,9 @@ export function RuntimeChart({
         )}
       </div>
 
-      <div className="mt-4 pt-3 border-t border-slate-800/60 text-[11px] text-slate-400 font-mono flex items-center justify-between">
+      <div className="mt-4 pt-3 border-t border-slate-200 text-[11px] text-slate-500 flex items-center justify-between">
         <span>Decision Engine Strategy</span>
-        <span className="text-cyan-400">Dynamic Heuristics</span>
+        <span className="text-blue-600">Dynamic Heuristics</span>
       </div>
     </div>
   );

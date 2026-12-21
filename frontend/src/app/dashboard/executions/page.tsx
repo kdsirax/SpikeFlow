@@ -106,10 +106,10 @@ export default function ExecutionsPage() {
         ) : (
           <>
             {/* Filter Bar */}
-            <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-sm flex flex-col md:flex-row gap-3 items-center justify-between">
+            <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm flex flex-col md:flex-row gap-3 items-center justify-between">
               {/* Search input */}
               <div className="relative w-full md:w-80">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   placeholder="Search by operation or ID..."
@@ -118,13 +118,13 @@ export default function ExecutionsPage() {
                     setSearchQuery(e.target.value);
                     setPage(0);
                   }}
-                  className="w-full bg-slate-950/80 border border-slate-800 rounded-lg pl-9 pr-4 py-2 text-xs text-slate-200 placeholder:text-slate-400 font-mono focus:outline-none focus:border-cyan-500/50"
+                  className="w-full bg-white border border-slate-200 rounded-lg pl-9 pr-4 py-2 text-xs text-slate-800 placeholder:text-slate-400 font-sans focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
                 />
               </div>
 
               {/* Filter Selects */}
               <div className="flex items-center gap-2.5 w-full md:w-auto flex-wrap">
-                <div className="flex items-center gap-1.5 text-xs text-slate-400 font-mono">
+                <div className="flex items-center gap-1.5 text-xs text-slate-500 font-mono">
                   <Filter className="w-3.5 h-3.5" />
                   <span>Filters:</span>
                 </div>
@@ -136,7 +136,7 @@ export default function ExecutionsPage() {
                     setRuntimeFilter(e.target.value);
                     setPage(0);
                   }}
-                  className="bg-slate-950/80 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 font-mono focus:outline-none"
+                  className="bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 font-sans focus:outline-none focus:border-blue-500"
                 >
                   <option value="ALL">All Runtimes</option>
                   <option value="DOCKER">Docker</option>
@@ -151,7 +151,7 @@ export default function ExecutionsPage() {
                     setStatusFilter(e.target.value);
                     setPage(0);
                   }}
-                  className="bg-slate-950/80 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 font-mono focus:outline-none"
+                  className="bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 font-sans focus:outline-none focus:border-blue-500"
                 >
                   <option value="ALL">All Statuses</option>
                   <option value="SUCCESS">Success</option>
@@ -165,7 +165,7 @@ export default function ExecutionsPage() {
                     setCacheFilter(e.target.value);
                     setPage(0);
                   }}
-                  className="bg-slate-950/80 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 font-mono focus:outline-none"
+                  className="bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 font-sans focus:outline-none focus:border-blue-500"
                 >
                   <option value="ALL">All Cache</option>
                   <option value="HIT">Cache HIT</option>
@@ -175,7 +175,7 @@ export default function ExecutionsPage() {
             </div>
 
             {/* Results count info */}
-            <div className="flex items-center justify-between text-xs font-mono text-slate-400 px-1">
+            <div className="flex items-center justify-between text-xs font-mono text-slate-500 px-1">
               <span>
                 Showing {firstRow}–{lastRow} of {totalCount.toLocaleString()} executions
               </span>
@@ -184,7 +184,7 @@ export default function ExecutionsPage() {
                   type="button"
                   onClick={() => setPage((p) => Math.max(0, p - 1))}
                   disabled={page === 0 || isLoading || isRefreshing}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-800 bg-slate-950/80 text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed hover:border-cyan-500/50"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 bg-white text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed hover:border-blue-300"
                   aria-label="Previous page"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
@@ -197,7 +197,7 @@ export default function ExecutionsPage() {
                   type="button"
                   onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))}
                   disabled={page + 1 >= pageCount || isLoading || isRefreshing}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-800 bg-slate-950/80 text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed hover:border-cyan-500/50"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 bg-white text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed hover:border-blue-300"
                   aria-label="Next page"
                 >
                   Next

@@ -1,8 +1,16 @@
 @import "tailwindcss";
 
+/*
+ * SpikeFlow business theme.
+ * The page uses a light "canvas" (soft grey), white cards, and a deep navy
+ * sidebar. Blue is the single brand/action color; green, amber and red are
+ * reserved for status (success, warning, error) so they always mean something.
+ */
 :root {
-  --background: #090d16;
-  --foreground: #f1f5f9;
+  --background: #f5f7fb;   /* page canvas */
+  --foreground: #0f172a;   /* primary text (slate-900) */
+  --sidebar: #0b1730;      /* deep navy sidebar */
+  --brand: #2563eb;        /* blue-600: buttons, links, active states */
 }
 
 body {
@@ -12,21 +20,22 @@ body {
   overflow-x: hidden;
 }
 
-/* Custom Scrollbar for Sleek Dark Aesthetic */
+/* Thin, quiet scrollbars that suit a light UI */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #090d16;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
+  background: #cbd5e1;
   border-radius: 9999px;
+  border: 2px solid var(--background);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: #94a3b8;
 }

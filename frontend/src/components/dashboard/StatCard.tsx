@@ -10,6 +10,17 @@ interface StatCardProps {
   isLoading?: boolean;
 }
 
+// A KPI ("key performance indicator") card: one big number with a label.
+// The colored icon tile is the only splash of color, so the number stays
+// the first thing your eye lands on.
+const TILE_STYLES: Record<NonNullable<StatCardProps["trendColor"]>, string> = {
+  cyan: "bg-blue-50 text-blue-600 ring-blue-100",
+  indigo: "bg-indigo-50 text-indigo-600 ring-indigo-100",
+  emerald: "bg-emerald-50 text-emerald-600 ring-emerald-100",
+  rose: "bg-rose-50 text-rose-600 ring-rose-100",
+  amber: "bg-amber-50 text-amber-600 ring-amber-100",
+};
+
 export function StatCard({
   title,
   value,
@@ -19,51 +30,36 @@ export function StatCard({
   trendColor = "cyan",
   isLoading = false,
 }: StatCardProps) {
-  const colorStyles = {
-    cyan: "text-cyan-400 bg-cyan-950/40 border-cyan-800/40",
-    emerald: "text-emerald-400 bg-emerald-950/40 border-emerald-800/40",
-    rose: "text-rose-400 bg-rose-950/40 border-rose-800/40",
-    indigo: "text-indigo-400 bg-indigo-950/40 border-indigo-800/40",
-    amber: "text-amber-400 bg-amber-950/40 border-amber-800/40",
-  };
-
   return (
-    <div className="p-5 rounded-xl bg-slate-900/60 border border-slate-800/80 hover:border-slate-700/80 transition-all duration-150 backdrop-blur-sm relative overflow-hidden group">
-      <div className="flex items-center justify-between mb-3">
-        <span className="text-xs font-mono font-medium text-slate-400 tracking-wide uppercase">
-          {title}
-        </span>
+    <div className="p-5 rounded-xl bg-white border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-slate-500">{title}</p>
+
+          {isLoading ? (
+            <div className="mt-3 space-y-2">
+              <div className="h-7 w-24 bg-slate-100 animate-pulse rounded" />
+              <div className="h-3 w-32 bg-slate-100 animate-pulse rounded" />
+            </div>
+          ) : (
+            <>
+              <div className="mt-2 flex items-baseline gap-1">
+                <span className="text-3xl font-semibold text-slate-900 tracking-tight tabular-nums">
+                  {value}
+                </span>
+                {unit && <span className="text-sm font-medium text-slate-500">{unit}</span>}
+              </div>
+              {subtext && <p className="mt-1 text-xs text-slate-500 truncate">{subtext}</p>}
+            </>
+          )}
+        </div>
+
         <div
-          className={`w-8 h-8 rounded-lg border flex items-center justify-center transition-transform duration-200 group-hover:scale-105 ${colorStyles[trendColor]}`}
+          className={`w-10 h-10 rounded-lg ring-1 flex items-center justify-center flex-shrink-0 ${TILE_STYLES[trendColor]}`}
         >
           {icon}
         </div>
       </div>
-
-      {isLoading ? (
-        <div className="space-y-2">
-          <div className="h-8 w-24 bg-slate-800 animate-pulse rounded"></div>
-          <div className="h-3 w-32 bg-slate-800 animate-pulse rounded"></div>
-        </div>
-      ) : (
-        <>
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-2xl lg:text-3xl font-bold font-mono text-slate-100 tracking-tight">
-              {value}
-            </span>
-            {unit && (
-              <span className="text-sm font-mono font-medium text-slate-400">
-                {unit}
-              </span>
-            )}
-          </div>
-          {subtext && (
-            <p className="text-xs text-slate-400 mt-1 font-sans truncate">
-              {subtext}
-            </p>
-          )}
-        </>
-      )}
     </div>
   );
 }
