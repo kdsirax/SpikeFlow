@@ -256,6 +256,8 @@ mutation {
 }
 ```
 
+A ready-to-deploy example for Cloudflare Workers is in [`serverless-product/`](serverless-product/README.md).
+
 ### Kubernetes runtime
 
 Each GraphQL service can also register an optional **`kubernetesEndpoint`**: the URL of a Kubernetes Service or Ingress running the same GraphQL server, e.g. `http://products.default.svc.cluster.local/graphql`. Scaling stays with Kubernetes (HPA or KEDA); SpikeFlow only decides when to send traffic there.
