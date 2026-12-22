@@ -1,0 +1,23 @@
+{
+  "name": "serverless-product",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Read-only serverless copy of the Product GraphQL service, for Cloudflare Workers",
+  "scripts": {
+    "dev": "wrangler dev",
+    "login": "wrangler login",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "tsx --test src/index.test.ts"
+  },
+  "dependencies": {
+    "graphql": "^16.14.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.2",
+    "tsx": "^4.22.4",
+    "typescript": "^6.0.3",
+    "wrangler": "4.172.1"
+  }
+}

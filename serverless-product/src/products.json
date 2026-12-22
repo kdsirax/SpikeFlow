@@ -1,0 +1,47 @@
+[
+  {
+    "id": "e7f86b83-9d13-4886-88f3-a60110185a81",
+    "name": "Headphones",
+    "description": "Active noise-cancelling wireless headphones with 40-hour battery life",
+    "price": 199.99,
+    "stock": 65,
+    "createdAt": "2026-12-18T13:15:01.535Z",
+    "updatedAt": "2026-12-18T13:15:01.535Z"
+  },
+  {
+    "id": "a780e807-964c-480d-8701-c88929020549",
+    "name": "Monitor",
+    "description": "32-inch 4K UHD IPS display with 144Hz refresh rate and HDR600 support",
+    "price": 449.99,
+    "stock": 40,
+    "createdAt": "2026-12-18T13:15:01.527Z",
+    "updatedAt": "2026-12-18T13:15:01.527Z"
+  },
+  {
+    "id": "98c1cf21-ca8c-435c-b7bc-2f5ae9dab76f",
+    "name": "Mouse",
+    "description": "Ergonomic wireless precision mouse with adjustable DPI and Bluetooth 5.2",
+    "price": 79.99,
+    "stock": 120,
+    "createdAt": "2026-12-18T13:15:01.521Z",
+    "updatedAt": "2026-12-18T13:15:01.521Z"
+  },
+  {
+    "id": "5f446871-95f5-4726-9070-69dc28e1c711",
+    "name": "Keyboard",
+    "description": "Mechanical RGB gaming and coding keyboard with tactile brown switches",
+    "price": 149.99,
+    "stock": 80,
+    "createdAt": "2026-12-18T13:15:01.516Z",
+    "updatedAt": "2026-12-18T13:15:01.516Z"
+  },
+  {
+    "id": "b937367e-b954-4fee-8c29-74276e7d7504",
+    "name": "Laptop",
+    "description": "High-performance developer workstation with 32GB RAM and 1TB NVMe SSD",
+    "price": 1299.99,
+    "stock": 25,
+    "createdAt": "2026-12-18T13:15:01.508Z",
+    "updatedAt": "2026-12-18T13:15:01.508Z"
+  }
+]

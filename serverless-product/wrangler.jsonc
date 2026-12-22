@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Becomes part of the public URL: https://spikeflow-products.<your-subdomain>.workers.dev
+  "name": "spikeflow-products",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-09-01",
+  "workers_dev": true,
+  // Keeps request logs in the Cloudflare dashboard, handy for seeing traffic arrive.
+  "observability": { "enabled": true }
+}
